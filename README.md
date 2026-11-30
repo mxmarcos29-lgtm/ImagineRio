@@ -1,0 +1,144 @@
+# ImagineRio · Saúde no Rio oitocentista
+
+Mapa interativo dos profissionais e estabelecimentos de saúde do Rio de Janeiro no século XIX
+(médicos, boticários, barbeiros, parteiras, dentistas, drogarias, casas de saúde…), a partir das
+entradas do **Almanak Laemmert** de 1844 a 1889.
+
+- **Mapa com linha do tempo**: escolha o ano (ou aperte ▶) e veja quem estava onde. Setas mostram
+  quem mudou de endereço desde a edição anterior e há um filtro para mostrar só quem mudou.
+- **Perfis**: cada pessoa, firma ou instituição tem um perfil com a trajetória pela cidade (mapa e lista
+  de endereços), uma linha do tempo de eventos, as grafias do nome, os anúncios e todas as fontes.
+- **Vínculos e parcerias**: sociedades (“Fulano & C.”), sucessões (viúvas, “successores de…”),
+  firmas reorganizadas e médicos responsáveis por consultórios, com início e fim estimados.
+- **Administração**: fila de revisão com possíveis duplicatas, erros de digitação, grafias de ruas,
+  anos divergentes, vínculos e relatos de visitantes, além de edição de registros, mesclagem e
+  separação de perfis, cadastro de ruas no mapa, histórico de alterações e exportação em CSV.
+- **Responsivo**: no celular o painel vira uma gaveta inferior; no tablet e no computador fica na lateral.
+
+## Como rodar
+
+Requisitos: **Node.js 22.13 ou mais recente** (usa o SQLite embutido no Node, sem instalar banco).
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Abra <http://localhost:3000>. Na primeira execução o banco (`data/imaginerio.db`) é criado
+automaticamente a partir de `data/almanak.json` e `data/gazetteer.json` (leva poucos segundos).
+
+Para desenvolver com recarregamento automático: `npm run dev` (site em <http://localhost:5173>).
+
+### Acesso administrativo
+
+Em desenvolvimento é criado o usuário `admin` / senha `admin`. **Troque antes de publicar:**
+
+```bash
+npm run admin:create -- seu_usuario uma-senha-forte
+```
+
+Em produção (`NODE_ENV=production`) nenhum usuário padrão é criado: defina `ADMIN_PASSWORD`
+(e opcionalmente `ADMIN_USER`) no primeiro start ou use o comando acima.
+
+### Variáveis de ambiente
+
+| Variável | Para quê |
+| --- | --- |
+| `PORT` | Porta HTTP (padrão 3000) |
+| `DB_PATH` | Caminho do banco SQLite (padrão `data/imaginerio.db`) |
+| `ADMIN_USER`, `ADMIN_PASSWORD` | Cria o primeiro administrador |
+| `COOKIE_SECURE=1` | Força cookie `Secure` (use atrás de HTTPS) |
+
+### Publicar
+
+Qualquer serviço que rode Node serve (Render, Railway, Fly.io, um VPS…). Há um `Dockerfile`:
+
+```bash
+docker build -t imaginerio-saude .
+docker run -p 3000:3000 -v $(pwd)/dados:/app/data-db -e ADMIN_PASSWORD=troque-isto imaginerio-saude
+```
+
+O volume guarda o banco, ou seja, **as correções feitas pelos administradores**. Faça backup desse
+arquivo (`imaginerio.db`) — ou exporte o CSV pelo painel — regularmente.
+
+## Organização
+
+```
+data/
+  almanak.json        planilha convertida (transcrição original, intacta)
+  gazetteer.json      dicionário inicial de logradouros históricos com coordenadas aproximadas
+scripts/
+  import_xls.py       converte a planilha .xls em data/almanak.json
+  init-db.js          (re)cria o banco — npm run db:init [-- --force]
+  reanalyze.js        recalcula posições e sugestões sem perder correções
+  create-admin.js     cria/atualiza administrador
+server/
+  index.js            servidor HTTP (Express)
+  db.js               esquema SQLite
+  lib/address.js      separa e normaliza endereços ("Rua d'Alfandega" = "Rua da Alfândega")
+  lib/geocode.js      posiciona cada endereço no traçado da rua pelo número
+  lib/analysis.js     agrupa perfis, detecta duplicatas, vínculos e gera sugestões
+  lib/profile.js      dados do mapa e montagem dos perfis/linha do tempo
+  routes/             API pública e administrativa
+client/src/
+  pages/              Mapa, Perfil, Diretório, Sobre
+  components/         mapa (Leaflet), linha do tempo, painéis
+  admin/              área administrativa
+  config.ts           camadas de mapa (inclusive mapas históricos)
+```
+
+## Como os dados são tratados
+
+1. **Transcrição preservada.** Cada registro guarda o texto original (`orig_*`); correções ficam em
+   campos separados e no histórico.
+2. **Endereços.** Um campo pode citar vários lugares (“Consultorio Rua X, 32; reside no Andarahy”):
+   cada parte vira uma localização com papel (consultório, residência, depósito…). Os nomes passam
+   por uma chave fonética que junta grafias antigas (Cattete/Catete, Theresa/Thereza, d’/da…).
+3. **Ruas renomeadas** (Rua Direita → Primeiro de Março, Rua do Cano → Sete de Setembro, Rua das
+   Violas → Teófilo Otoni etc.) apontam para o mesmo logradouro, então a troca de nome não aparece como
+   mudança de endereço. No mapa, com “Ruas com os nomes da época” ligado, o rótulo muda conforme o ano.
+4. **Posição provisória.** A posição é interpolada ao longo de um traçado aproximado da rua conforme o
+   número (pares e ímpares em lados opostos). **As coordenadas do `gazetteer.json` foram estimadas a
+   partir do traçado atual do Centro e devem ser conferidas** — na aba *Logradouros* é possível
+   redesenhar o traçado clicando no mapa e cadastrar as ruas que faltam.
+5. **Perfis.** Registros com o mesmo nome normalizado na mesma categoria formam um perfil. Em categorias
+   diferentes, só são unidos automaticamente se dividem um endereço ou se o nome é longo e distintivo;
+   o resto vai para revisão.
+6. **Sugestões.** Duplicatas (grafia parecida, nome abreviado compatível, endereço em comum), vínculos,
+   grafias de rua suspeitas e anos que divergem da referência vão para a fila de revisão. Nada é
+   mesclado sem aprovação. Rejeições ficam registradas e não voltam numa reanálise.
+
+## Mapas históricos
+
+Quando as imagens dos mapas estiverem georreferenciadas, adicione-as em
+`client/src/config.ts`, na lista `HISTORICAL_LAYERS`:
+
+```ts
+export const HISTORICAL_LAYERS: HistoricalLayer[] = [
+  // mosaico (gerado por QGIS/MapTiler/gdal2tiles)
+  { id: 'planta-1858', label: 'Planta da cidade', year: 1858, tiles: '/mapas/1858/{z}/{x}/{y}.png' },
+  // ou uma imagem única com os cantos sul-oeste e norte-leste
+  { id: 'planta-1867', label: 'Planta de 1867', image: '/mapas/1867.jpg', bounds: [[-22.93, -43.21], [-22.89, -43.16]] },
+];
+```
+
+Coloque os arquivos em `client/public/mapas/` e rode `npm run build`. A camada aparece no botão de
+camadas do mapa, com controle de transparência.
+
+## Atualizar a planilha
+
+Se a planilha original for revisada, converta de novo e recrie o banco (isso **apaga** as correções
+feitas na administração — exporte o CSV antes):
+
+```bash
+pip install xlrd
+python3 scripts/import_xls.py caminho/para/planilha.xls
+npm run db:init -- --force
+```
+
+## Testes
+
+```bash
+npm test
+```

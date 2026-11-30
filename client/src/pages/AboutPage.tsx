@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getMeta } from '../lib/api';
+import type { Meta } from '../lib/types';
+
+export default function AboutPage() {
+  const [meta, setMeta] = useState<Meta | null>(null);
+  useEffect(() => { getMeta().then(setMeta).catch(() => undefined); }, []);
+  const t = meta?.totals;
+  const pct = t ? Math.round((t.located / t.records) * 100) : null;
+
+  return (
+    <div className="page page--narrow prose">
+      <h1>Sobre o projeto</h1>
+      <p className="lead">
+        Um mapa da saúde no Rio de Janeiro do século XIX: quem eram os médicos, boticários, barbeiros-sangradores, parteiras,
+        dentistas e comerciantes de drogas, onde atendiam e como se moviam pela cidade ano a ano.
+      </p>
+
+      {t && (
+        <dl className="stats stats--inline">
+          <div><dt>Registros transcritos</dt><dd>{t.records.toLocaleString('pt-BR')}</dd></div>
+          <div><dt>Pessoas, firmas e instituições</dt><dd>{t.entities.toLocaleString('pt-BR')}</dd></div>
+          <div><dt>Registros localizados no mapa</dt><dd>{pct}%</dd></div>
+          <div><dt>Anos</dt><dd>{meta!.years[0]}–{meta!.years[meta!.years.length - 1]}</dd></div>
+        </dl>
+      )}
+
+      <h2>A fonte</h2>
+      <p>
+        Os dados vêm do <em>Almanak Administrativo, Mercantil e Industrial da Corte e Província do Rio de Janeiro</em>, o
+        Almanak Laemmert, publicado anualmente a partir de 1844. Cada linha da planilha corresponde a uma entrada do
+        Almanak em um ano, com nome, endereço, anúncio (quando houver) e a referência de página. As grafias originais foram
+        mantidas — “Cattete”, “Rua d’Alfandega”, “pharmacia” — e podem ser consultadas em cada perfil.
+      </p>
+      <p>
+        A transcrição é mais completa entre 1844 e 1875; a partir de 1876 apenas algumas categorias foram transcritas, por isso
+        o número de registros cai bastante na linha do tempo. Isso reflete a planilha, não necessariamente a cidade.
+      </p>
+
+      <h2 id="localizacao">Como os endereços foram localizados</h2>
+      <p>
+        Ainda não temos os mapas históricos georreferenciados. Por enquanto, cada endereço é posicionado de forma
+        <strong> provisória</strong>:
+      </p>
+      <ol>
+        <li>O endereço é separado em partes (há registros com consultório e residência, por exemplo) e o nome da rua é normalizado, juntando variações como “Rua do Cattete” e “Rua do Catete”.</li>
+        <li>O nome é procurado em um dicionário de logradouros da época, que também reúne nomes antigos e novos da mesma rua (Rua Direita → Primeiro de Março, Rua do Cano → Sete de Setembro, Rua das Violas → Teófilo Otoni…). Assim, uma mudança de nome da rua não aparece como mudança de endereço.</li>
+        <li>O ponto é estimado ao longo de um traçado aproximado da rua, proporcional ao número da casa (pares e ímpares em lados opostos). Praças, largos e bairros recebem um ponto central.</li>
+      </ol>
+      <p>
+        Portanto, a posição exata de cada pin é uma estimativa: serve para ver padrões, vizinhanças e deslocamentos, não para
+        identificar a fachada exata. Ruas que desapareceram (como a Rua de São Pedro e a Rua do Sabão, demolidas para a abertura
+        da Av. Presidente Vargas) aparecem no traçado aproximado de onde ficavam. A equipe pode corrigir traçados e associar
+        novas grafias na área administrativa.
+      </p>
+
+      <h2>Pessoas, firmas e parcerias</h2>
+      <p>
+        Registros com o mesmo nome (desconsiderando diferenças de grafia, acentos e pronomes de tratamento) são reunidos em um
+        único perfil. Possíveis duplicatas — erros de digitação, nomes abreviados — são enviadas para revisão da equipe antes de
+        serem unidas.
+      </p>
+      <p>
+        Vínculos entre pessoas e firmas são sugeridos automaticamente quando, por exemplo, o nome de uma pessoa aparece na razão
+        social de uma firma (“Joaquim dos Santos Coelho &amp; C.”), quando firmas compartilham sócios e endereço, ou quando um
+        anúncio menciona “successores de…”. O início e o fim de uma sociedade são estimados pelos anos em que a firma aparece no
+        Almanak. Vínculos marcados como <span className="tag tag--maybe">possível</span> ainda não foram confirmados.
+      </p>
+
+      <h2>Encontrou um erro?</h2>
+      <p>
+        Em cada perfil há o botão “Sugerir correção”. As sugestões vão para a fila de revisão da equipe. Toda alteração feita
+        pelos administradores fica registrada em um histórico, e a transcrição original é sempre preservada.
+      </p>
+
+      <p><Link className="btn btn--primary" to="/">Explorar o mapa</Link> <Link className="btn" to="/pessoas">Ver o diretório</Link></p>
+    </div>
+  );
+}

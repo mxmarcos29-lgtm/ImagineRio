@@ -1,0 +1,51 @@
+// Servidor HTTP: API pública, API administrativa e arquivos do site.
+import express from 'express';
+import compression from 'compression';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openDb } from './db.js';
+import { ensureAdmin } from './lib/auth.js';
+import { initializeDatabase } from './lib/init.js';
+import publicRoutes from './routes/public.js';
+import adminRoutes from './routes/admin.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+const PORT = Number(process.env.PORT) || 3000;
+
+const db = openDb();
+if (db.prepare('SELECT COUNT(*) n FROM records').get().n === 0) {
+  console.info('Banco vazio: importando a planilha (isso leva alguns segundos)...');
+  initializeDatabase(db);
+}
+ensureAdmin();
+
+const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(compression());
+app.use(express.json({ limit: '1mb' }));
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+app.use('/api/admin', adminRoutes);
+app.use('/api', publicRoutes);
+app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
+
+if (fs.existsSync(DIST)) {
+  app.use(express.static(DIST, { index: false, maxAge: '7d', setHeaders: (res, file) => { if (file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); } }));
+  app.get('/{*path}', (req, res) => res.sendFile(path.join(DIST, 'index.html')));
+} else {
+  app.get('/', (req, res) => res.type('text').send('API no ar. Rode "npm run dev" para o site em desenvolvimento ou "npm run build" para gerar o site.'));
+}
+
+app.use((err, req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Erro interno no servidor.' });
+});
+
+app.listen(PORT, () => console.info(`ImagineRio Saúde rodando em http://localhost:${PORT}`));
