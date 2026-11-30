@@ -7,7 +7,7 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:22-slim
 WORKDIR /app
-ENV NODE_ENV=production PORT=3000 DB_PATH=/app/data-db/imaginerio.db
+ENV NODE_ENV=production PORT=3000 DB_PATH=/app/data-db/historias-atlanticas.db
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./

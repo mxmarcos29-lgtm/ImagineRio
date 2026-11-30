@@ -12,7 +12,7 @@
     "dev:api": "node --disable-warning=ExperimentalWarning --watch-path=server server/index.js",
     "dev:web": "vite",
     "build": "vite build",
-    "start": "NODE_ENV=production node --disable-warning=ExperimentalWarning server/index.js",
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
     "db:init": "node --disable-warning=ExperimentalWarning scripts/init-db.js",
     "db:reanalyze": "node --disable-warning=ExperimentalWarning scripts/reanalyze.js",
     "admin:create": "node --disable-warning=ExperimentalWarning scripts/create-admin.js",
