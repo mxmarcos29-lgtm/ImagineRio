@@ -1,4 +1,4 @@
-import type { Meta, PointsData, Street, Profile, EntityListItem, MapPoint } from './types';
+import type { Meta, PointsData, Street, Profile, EntityListItem, MapPoint, SearchResult, PlaceDetail } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -12,7 +12,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   const { json, ...rest } = init;
   const headers: Record<string, string> = { ...(rest.headers as Record<string, string>) };
   if (json !== undefined) headers['Content-Type'] = 'application/json';
-  if (rest.method && rest.method !== 'GET') headers['X-Requested-With'] = 'imaginerio';
+  if (rest.method && rest.method !== 'GET') headers['X-Requested-With'] = 'historias-atlanticas';
   const res = await fetch(`/api${path}`, { credentials: 'same-origin', ...rest, headers, body: json !== undefined ? JSON.stringify(json) : rest.body });
   const text = await res.text();
   let data: unknown = null;
@@ -42,7 +42,7 @@ export function getPoints() {
       const ent = raw.entities[p[1]];
       return {
         year: p[0], entityIdx: p[1], entityId: ent[0], name: ent[1], kind: ent[2], cat: p[2], lat: p[3], lng: p[4], recordId: p[5],
-        precision: PREC[p[6] % 10] ?? 'aproximada', secondary: p[6] >= 10,
+        precision: PREC[p[6] % 10] ?? 'aproximada', secondary: p[6] >= 10, streetIdx: p[7] ?? -1,
       };
     });
     return { raw, points };
@@ -69,3 +69,14 @@ export const listEntities = (params: Record<string, string | number | undefined>
 
 export const sendReport = (body: { entityId?: number; recordId?: number; message: string; contact?: string }) =>
   api<{ ok: true }>('/reports', { method: 'POST', json: body });
+
+export const searchAll = (q: string, limit = 8, signal?: AbortSignal) =>
+  api<SearchResult>(`/search?q=${encodeURIComponent(q)}&limit=${limit}`, { signal });
+
+export const getPlace = (id: string) => api<PlaceDetail>(`/places/${encodeURIComponent(id)}`);
+
+export interface Highlight {
+  id: number; slug: string; name: string; kind: string; first: number; last: number; years: number; rels: number;
+  categories: import('./types').Category[]; lat: number | null; lng: number | null; address: string | null; professionChanges: number;
+}
+export const getHighlights = () => api<{ items: Highlight[] }>('/highlights');

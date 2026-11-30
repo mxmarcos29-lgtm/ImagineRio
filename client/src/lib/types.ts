@@ -22,11 +22,17 @@ export interface Meta {
   updatedAt: string;
 }
 
-/** [ano, índiceEntidade, índiceCategoria, lat, lng, idRegistro, flags] */
-export type RawPoint = [number, number, number, number, number, number, number];
+/** [ano, índiceEntidade, índiceCategoria, lat, lng, idRegistro, flags, índiceRua] */
+export type RawPoint = [number, number, number, number, number, number, number, number];
+
+/** [ano, catsAdicionadas, catsRemovidas] (índices de categoria) */
+export type ProfessionChange = [number, number[], number[]];
 
 export interface PointsData {
-  entities: [number, string, Kind][];
+  /** [id, nome, tipo, slug, mudanças de atividade | 0] */
+  entities: [number, string, Kind, string, ProfessionChange[] | 0][];
+  /** [id, nome antigo, nome atual] */
+  streets: [string, string, string][];
   points: RawPoint[];
 }
 
@@ -42,6 +48,7 @@ export interface MapPoint {
   recordId: number;
   precision: 'numero' | 'rua' | 'local' | 'aproximada';
   secondary: boolean;
+  streetIdx: number;
 }
 
 export interface Street {
@@ -88,6 +95,7 @@ export interface RecordRow {
 }
 
 export interface Period {
+  streetId: string | null;
   from: number;
   to: number;
   years: number[];
@@ -102,7 +110,7 @@ export interface Period {
 
 export interface ProfileEvent {
   year: number;
-  type: 'inicio' | 'categoria' | 'mudanca' | 'ausencia' | 'vinculo' | 'vinculo-fim' | 'fim';
+  type: 'inicio' | 'categoria' | 'profissao' | 'mudanca' | 'ausencia' | 'vinculo' | 'vinculo-fim' | 'fim';
   text: string;
   relationship?: number;
 }
@@ -130,6 +138,10 @@ export interface Profile {
   events: ProfileEvent[];
   relationships: Relationship[];
   nameVariants: { name: string; years: number[] }[];
+  professions: {
+    spans: { category: string; from: number; to: number; info: Category }[];
+    changes: { year: number; from: number; added: string[]; removed: string[]; seriesStart: string[]; real: boolean; text: string }[];
+  };
   ads: { text: string; years: number[] }[];
   records: RecordRow[];
 }
@@ -143,4 +155,36 @@ export interface EntityListItem {
   lastYear: number | null;
   records: number;
   categories: Category[];
+  professionChanges?: number;
+}
+
+export interface User {
+  id: number;
+  username: string;
+  name: string;
+  role: 'admin' | 'user';
+}
+
+export interface SearchResult {
+  year: number | null;
+  query: string;
+  entities: { id: number; slug: string; name: string; kind: Kind; firstYear: number | null; lastYear: number | null; records: number; categories: string[] }[];
+  streets: { id: string; name: string; current: string; people: number; center: [number, number] | null }[];
+  categories: { key: string; label: string; color: string }[];
+}
+
+export interface PlaceDetail {
+  place: { id: string; name: string; current: string; certainty: string; geom: [number, number][]; notes: string };
+  names: { label: string; from: number; to: number; n: number }[];
+  years: Record<string, number>;
+  people: { id: number; name: string; slug: string; kind: Kind; years: number[]; numbers: string[]; categories: Category[]; lat: number | null; lng: number | null }[];
+}
+
+export interface Favorite {
+  kind: 'entity' | 'street';
+  target: string;
+  note: string;
+  createdAt: string;
+  entity?: { id: number; slug: string; name: string; kind: Kind; first: number | null; last: number | null; n: number; categories: Category[] };
+  street?: { id: string; name: string; current_name: string; people: number; geom: [number, number][] };
 }

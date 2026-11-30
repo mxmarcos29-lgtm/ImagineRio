@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import Spinner from './Spinner';
-import { IconArrowLeft, IconArrowRight, IconLink, IconTarget, KindIcon } from './Icons';
-import { KIND_LABEL, PRECISION_LABEL, plural, yearSpan } from '../lib/format';
+import FavoriteButton from './FavoriteButton';
+import ProfessionLanes from './ProfessionLanes';
+import { IconArrowLeft, IconArrowRight, IconLink, IconSwap, IconTarget, KindIcon } from './Icons';
+import { KIND_LABEL, PRECISION_LABEL, initials, plural, yearSpan } from '../lib/format';
 import type { Category, Profile } from '../lib/types';
 
 interface Props {
@@ -13,12 +15,12 @@ interface Props {
   onYear: (y: number) => void;
   onFocus: (lat: number, lng: number) => void;
   onSelectEntity: (id: number) => void;
-  onExpand: () => void;
+  onSelectPlace?: (streetId: string) => void;
 }
 
-export default function EntityPanel({ profile, error, year, onBack, onYear, onFocus, onSelectEntity, onExpand }: Props) {
-  if (error) return <div className="panel__body"><button className="link-btn" onClick={onBack}><IconArrowLeft width={16} /> Voltar</button><p>{error}</p></div>;
-  if (!profile) return <div className="panel__body"><Spinner label="Carregando perfil…" inline /></div>;
+export default function EntityPanel({ profile, error, year, onBack, onYear, onFocus, onSelectEntity, onSelectPlace }: Props) {
+  if (error) return <div className="side__body"><button className="link-btn" onClick={onBack}><IconArrowLeft width={16} /> Voltar</button><p>{error}</p></div>;
+  if (!profile) return <div className="side__body"><Spinner label="Carregando perfil…" inline /></div>;
 
   const p = profile;
   const thisYear = p.records.filter((r) => r.year === year);
@@ -26,51 +28,59 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
   const prevY = [...ys].reverse().find((y) => y < year);
   const nextY = ys.find((y) => y > year);
   const mainLoc = thisYear.flatMap((r) => r.locations).find((l) => l.lat != null);
+  const change = p.professions.changes.find((c) => c.year === year);
+  const color = p.categories[0]?.color;
 
   return (
-    <div className="panel__body entity">
-      <button className="link-btn entity__back" onClick={onBack}><IconArrowLeft width={16} /> Voltar aos filtros</button>
+    <div className="side__body entity">
+      <button className="link-btn" onClick={onBack}><IconArrowLeft width={16} /> Voltar aos resultados</button>
 
-      <header className="entity__head" onClick={onExpand}>
-        <div className="entity__kind"><KindIcon kind={p.entity.kind} width={16} height={16} /> {KIND_LABEL[p.entity.kind]}</div>
-        <h2 className="entity__name">{p.entity.name}</h2>
+      <header className="dhead">
+        <div className="dhead__visual" style={{ '--c': color } as React.CSSProperties}>
+          <span className="rcard__avatar">{initials(p.entity.name) || <KindIcon kind={p.entity.kind} />}</span>
+          <div className="rcard__fav"><FavoriteButton kind="entity" id={p.entity.id} /></div>
+        </div>
+        <div className="dhead__eyebrow"><KindIcon kind={p.entity.kind} width={14} height={14} /> {KIND_LABEL[p.entity.kind]}</div>
+        <h2 className="dhead__title">{p.entity.name}</h2>
         <div className="chips">
           {p.categories.map((c) => <span key={c.key} className="chip" style={{ '--c': c.color } as React.CSSProperties}>{c.short}</span>)}
         </div>
-        <p className="entity__span">
-          No Almanak de <strong>{yearSpan(p.firstYear, p.lastYear)}</strong> · {plural(ys.length, 'ano com registro', 'anos com registro')}
-        </p>
+        <p className="small muted">No Almanak de <strong>{yearSpan(p.firstYear, p.lastYear)}</strong> · {plural(ys.length, 'ano com registro', 'anos com registro')}</p>
       </header>
 
-      <section className="entity__now" aria-label={`Em ${year}`}>
-        <h3>Em {year}</h3>
-        {thisYear.length ? (
-          thisYear.map((r) => (
-            <div key={r.id} className="now">
-              <div className="now__cat" style={{ '--c': r.categoryInfo.color } as React.CSSProperties}>{r.categoryInfo.short}</div>
-              <div className="now__addr">{r.address || 'Endereço não informado'}</div>
-              {r.locations.length > 1 && (
-                <ul className="now__parts">
-                  {r.locations.map((l) => <li key={l.idx}>{l.role ? <em>{l.role}: </em> : null}{l.text}</li>)}
-                </ul>
-              )}
-              {r.ad && <blockquote className="now__ad">“{r.ad}”</blockquote>}
-              <div className="now__ref">{r.reference}</div>
-            </div>
-          ))
-        ) : (
-          <p className="muted">Não aparece no Almanak deste ano.</p>
+      <section className="dsec">
+        <h3 className="dsec__title">Em {year}</h3>
+        {change && change.real && (
+          <div className="notice notice--teal"><IconSwap width={16} /> {change.text}</div>
         )}
+        {thisYear.length ? thisYear.map((r) => (
+          <div key={r.id} className="now">
+            <div className="now__cat" style={{ '--c': r.categoryInfo.color } as React.CSSProperties}>{r.categoryInfo.short}</div>
+            <div className="now__addr">{r.address || 'Endereço não informado'}</div>
+            {r.locations.length > 1 && (
+              <ul className="now__parts">{r.locations.map((l) => <li key={l.idx}>{l.role ? <em>{l.role}: </em> : null}{l.text}</li>)}</ul>
+            )}
+            {r.ad && <blockquote className="now__ad">“{r.ad}”</blockquote>}
+            <div className="now__ref">{r.reference}</div>
+          </div>
+        )) : <p className="muted">Não aparece no Almanak deste ano.</p>}
         <div className="btn-row">
-          {prevY && <button className="btn btn--small" onClick={() => onYear(prevY)}><IconArrowLeft width={14} /> {prevY}</button>}
-          {mainLoc && <button className="btn btn--small" onClick={() => onFocus(mainLoc.lat!, mainLoc.lng!)}><IconTarget width={14} /> Centralizar</button>}
-          {nextY && <button className="btn btn--small" onClick={() => onYear(nextY)}>{nextY} <IconArrowRight width={14} /></button>}
+          {prevY && <button className="pill pill--ghost pill--sm" onClick={() => onYear(prevY)}><IconArrowLeft width={14} /> {prevY}</button>}
+          {mainLoc && <button className="pill pill--ghost pill--sm" onClick={() => onFocus(mainLoc.lat!, mainLoc.lng!)}><IconTarget width={14} /> Centralizar</button>}
+          {nextY && <button className="pill pill--ghost pill--sm" onClick={() => onYear(nextY)}>{nextY} <IconArrowRight width={14} /></button>}
         </div>
         {mainLoc?.precision && <p className="hint">Posição no mapa: {PRECISION_LABEL[mainLoc.precision] || mainLoc.precision}.</p>}
       </section>
 
-      <section aria-label="Endereços ao longo do tempo">
-        <h3>Endereços ({p.periods.length})</h3>
+      {p.professions.spans.length > 0 && (
+        <section className="dsec">
+          <h3 className="dsec__title">Atividades ao longo do tempo</h3>
+          <ProfessionLanes spans={p.professions.spans} from={p.firstYear!} to={p.lastYear!} year={year} onYear={onYear} compact />
+        </section>
+      )}
+
+      <section className="dsec">
+        <h3 className="dsec__title">Endereços ({p.periods.length})</h3>
         <ol className="periods">
           {p.periods.map((per, i) => {
             const current = year >= per.from && year <= per.to;
@@ -79,8 +89,9 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
                 <button className="periods__btn" onClick={() => { onYear(per.years.includes(year) ? year : per.from); if (per.lat != null) onFocus(per.lat, per.lng!); }}>
                   <span className="periods__n">{i + 1}</span>
                   <span className="periods__years">{yearSpan(per.from, per.to)}</span>
-                  <span className="periods__addr">{per.addressText}{per.currentName && per.currentName !== per.streetName ? <small> hoje {per.currentName}</small> : null}</span>
+                  <span className="periods__addr">{per.addressText}{per.currentName && per.currentName !== per.streetName ? <small>hoje {per.currentName}</small> : null}</span>
                 </button>
+                {per.streetId && onSelectPlace && <button className="periods__place" onClick={() => onSelectPlace(per.streetId!)} title="Ver quem mais estava nesta rua">rua</button>}
               </li>
             );
           })}
@@ -88,15 +99,14 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
       </section>
 
       {p.relationships.length > 0 && (
-        <section aria-label="Vínculos">
-          <h3>Vínculos e parcerias</h3>
+        <section className="dsec">
+          <h3 className="dsec__title">Vínculos e parcerias</h3>
           <ul className="rels">
             {p.relationships.map((r) => (
               <li key={r.id} className="rel">
                 <span className="rel__label"><IconLink width={14} /> {r.label}</span>
                 <button className="rel__other" onClick={() => onSelectEntity(r.other.id)}>{r.other.name}</button>
-                <span className="rel__meta">
-                  {yearSpan(r.startYear, r.endYear)}
+                <span className="rel__meta">{yearSpan(r.startYear, r.endYear)}
                   <span className={`tag ${r.status === 'confirmada' ? 'tag--ok' : 'tag--maybe'}`}>{r.status === 'confirmada' ? 'confirmado' : 'possível'}</span>
                 </span>
               </li>
@@ -105,7 +115,7 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
         </section>
       )}
 
-      <Link className="btn btn--primary btn--block" to={`/perfil/${p.entity.slug}`}>Ver perfil completo <IconArrowRight width={16} /></Link>
+      <Link className="pill pill--dark pill--block" to={`/perfil/${p.entity.slug}`}>Ver perfil completo <IconArrowRight width={14} /></Link>
     </div>
   );
 }

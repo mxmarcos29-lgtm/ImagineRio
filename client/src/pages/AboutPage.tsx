@@ -11,7 +11,8 @@ export default function AboutPage() {
 
   return (
     <div className="page page--narrow prose">
-      <h1>Sobre o projeto</h1>
+      <span className="eyebrow">• Sobre</span>
+      <h1>Histórias Atlânticas</h1>
       <p className="lead">
         Um mapa da saúde no Rio de Janeiro do século XIX: quem eram os médicos, boticários, barbeiros-sangradores, parteiras,
         dentistas e comerciantes de drogas, onde atendiam e como se moviam pela cidade ano a ano.
@@ -68,13 +69,26 @@ export default function AboutPage() {
         Almanak. Vínculos marcados como <span className="tag tag--maybe">possível</span> ainda não foram confirmados.
       </p>
 
+      <h2>Mudanças de profissão</h2>
+      <p>
+        Como cada lista do Almanak corresponde a uma atividade, comparamos em quais listas a pessoa aparece de um ano para o
+        outro. Quando ela passa a constar em outra lista (por exemplo, de barbeiro para dentista) ou deixa de constar em uma,
+        isso aparece no histórico do perfil. Se a lista nem foi transcrita naquele ano, a ausência não é contada como mudança.
+      </p>
+
+      <h2>Contas e favoritos</h2>
+      <p>
+        Qualquer pessoa pode criar uma conta gratuita para salvar pessoas, firmas e ruas como favoritas, escrever anotações e
+        filtrar o mapa pelos seus favoritos.
+      </p>
+
       <h2>Encontrou um erro?</h2>
       <p>
         Em cada perfil há o botão “Sugerir correção”. As sugestões vão para a fila de revisão da equipe. Toda alteração feita
         pelos administradores fica registrada em um histórico, e a transcrição original é sempre preservada.
       </p>
 
-      <p><Link className="btn btn--primary" to="/">Explorar o mapa</Link> <Link className="btn" to="/pessoas">Ver o diretório</Link></p>
+      <p className="btn-row"><Link className="pill pill--dark" to="/mapa">Explorar o mapa</Link> <Link className="pill pill--ghost" to="/pessoas">Ver o diretório</Link></p>
     </div>
   );
 }

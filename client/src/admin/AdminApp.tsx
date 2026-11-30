@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
-import { api, ApiError, invalidateData } from '../lib/api';
+import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { useAuth } from '../lib/auth';
+import { api, invalidateData } from '../lib/api';
 import { resetMapData } from '../lib/useMapData';
 import Spinner from '../components/Spinner';
 import Dashboard from './Dashboard';
@@ -22,45 +23,12 @@ interface Ctx {
 const AdminCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useAdmin = () => useContext(AdminCtx);
 
-function Login({ onLogin }: { onLogin: (u: string) => void }) {
-  const [username, setU] = useState('');
-  const [password, setP] = useState('');
-  const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
-  return (
-    <div className="page page--narrow">
-      <form className="card login form" onSubmit={async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        setErr('');
-        try {
-          const r = await api<{ user: { username: string } }>('/admin/login', { method: 'POST', json: { username, password } });
-          onLogin(r.user.username);
-        } catch (ex) {
-          setErr((ex as Error).message);
-        } finally {
-          setBusy(false);
-        }
-      }}>
-        <h1>Administração</h1>
-        <p className="muted">Acesso restrito à equipe do projeto.</p>
-        <label>Usuário<input autoComplete="username" value={username} onChange={(e) => setU(e.target.value)} required /></label>
-        <label>Senha<input type="password" autoComplete="current-password" value={password} onChange={(e) => setP(e.target.value)} required /></label>
-        {err && <p className="error" role="alert">{err}</p>}
-        <button className="btn btn--primary btn--block" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
-      </form>
-    </div>
-  );
-}
-
 export default function AdminApp() {
-  const [user, setUser] = useState<string | null | undefined>(undefined);
+  const { user: me, ready, logout } = useAuth();
+  const user = me?.role === 'admin' ? me.name : null;
   const [pending, setPending] = useState(0);
   const [toastMsg, setToast] = useState<{ msg: string; kind: string } | null>(null);
 
-  useEffect(() => {
-    api<{ user: { username: string } }>('/admin/me').then((r) => setUser(r.user.username)).catch((e) => setUser(e instanceof ApiError && e.status === 401 ? null : null));
-  }, []);
 
   const refreshCounts = useCallback(() => {
     api<{ pending: Record<string, number> }>('/admin/stats').then((s) => setPending(Object.values(s.pending).reduce((a, b) => a + b, 0))).catch(() => undefined);
@@ -77,8 +45,17 @@ export default function AdminApp() {
     refreshCounts();
   }, [refreshCounts]);
 
-  if (user === undefined) return <Spinner />;
-  if (user === null) return <Login onLogin={setUser} />;
+  if (!ready) return <Spinner />;
+  if (!me) return <Navigate to="/entrar?volta=/admin" replace />;
+  if (!user) {
+    return (
+      <div className="page page--narrow">
+        <h1>Acesso restrito</h1>
+        <p>A área administrativa é exclusiva da equipe do projeto.</p>
+        <Link className="pill pill--dark" to="/conta">Ir para minha conta</Link>
+      </div>
+    );
+  }
 
   const tabs = [
     { to: '/admin', label: 'Painel', end: true },
@@ -102,7 +79,7 @@ export default function AdminApp() {
           </nav>
           <div className="admin__user">
             <span className="muted">{user}</span>
-            <button className="link-btn" onClick={async () => { await api('/admin/logout', { method: 'POST' }); setUser(null); }}>Sair</button>
+            <button className="link-btn" onClick={() => logout()}>Sair</button>
           </div>
         </div>
         <div className="admin__content">

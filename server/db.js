@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA_DIR = path.join(ROOT, 'data');
-export const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'imaginerio.db');
+export const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'historias-atlanticas.db');
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS records (
@@ -115,7 +115,24 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,          -- 'entity' (pessoa/firma/instituição) ou 'street' (logradouro)
+  target TEXT NOT NULL,        -- id da entidade ou do logradouro
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT,
+  PRIMARY KEY (user_id, kind, target)
+);
 `;
+
+/** Migrações simples para bancos criados por versões anteriores. */
+function migrate(d) {
+  const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map((c) => c.name));
+  // usuários antigos eram todos administradores
+  if (!cols.has('role')) d.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin'");
+  if (!cols.has('display_name')) d.exec("ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''");
+}
 
 let db;
 
@@ -125,6 +142,7 @@ export function openDb(file = DB_PATH) {
   db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF; PRAGMA synchronous = NORMAL;');
   db.exec(SCHEMA);
+  migrate(db);
   return db;
 }
 

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Spinner from '../components/Spinner';
-import { IconSearch, KindIcon } from '../components/Icons';
+import { IconSearch, IconSwap } from '../components/Icons';
+import FavoriteButton from '../components/FavoriteButton';
 import { getMeta, listEntities } from '../lib/api';
-import { KIND_LABEL, plural, yearSpan } from '../lib/format';
+import { KIND_LABEL, initials, plural, yearSpan } from '../lib/format';
 import type { EntityListItem, Meta } from '../lib/types';
 
 export default function DirectoryPage() {
@@ -16,16 +17,17 @@ export default function DirectoryPage() {
   const kind = params.get('tipo') || '';
   const sort = params.get('ordem') || 'nome';
   const page = Number(params.get('pagina')) || 1;
+  const changed = params.get('mudou') === '1';
   const [text, setText] = useState(q);
 
   useEffect(() => { getMeta().then(setMeta).catch(() => undefined); }, []);
   useEffect(() => {
     setLoading(true);
     const t = setTimeout(() => {
-      listEntities({ q, cat, kind, sort, page, limit: 30 }).then(setRes).finally(() => setLoading(false));
+      listEntities({ q, cat, kind, sort, page, limit: 30, mudou: changed ? '1' : undefined }).then(setRes).finally(() => setLoading(false));
     }, 120);
     return () => clearTimeout(t);
-  }, [q, cat, kind, sort, page]);
+  }, [q, cat, kind, sort, page, changed]);
   useEffect(() => {
     const t = setTimeout(() => { if (text !== q) set({ q: text, pagina: '' }); }, 300);
     return () => clearTimeout(t);
@@ -42,7 +44,8 @@ export default function DirectoryPage() {
   return (
     <div className="page">
       <header className="page__head">
-        <h1>Pessoas e estabelecimentos</h1>
+        <span className="eyebrow">• Diretório</span>
+        <h1>Pessoas e lugares</h1>
         <p className="lead">Médicos, boticários, barbeiros, parteiras, dentistas, firmas e casas de saúde registrados no Almanak Laemmert entre {meta ? `${meta.years[0]} e ${meta.years[meta.years.length - 1]}` : '1844 e 1889'}.</p>
       </header>
 
@@ -74,6 +77,11 @@ export default function DirectoryPage() {
             <option value="registros">Mais registros</option>
           </select>
         </label>
+        <label className="toggle toggle--inline">
+          <span className="toggle__text">Só quem mudou de atividade</span>
+          <input type="checkbox" role="switch" checked={changed} onChange={(e) => set({ mudou: e.target.checked ? '1' : '', pagina: '' })} />
+          <span className="toggle__track" aria-hidden="true"><span /></span>
+        </label>
       </form>
 
       <p className="muted" aria-live="polite">{res ? plural(res.total, 'resultado', 'resultados') : ' '}</p>
@@ -83,12 +91,14 @@ export default function DirectoryPage() {
           {res?.items.map((e) => (
             <li key={e.id}>
               <Link to={`/perfil/${e.slug}`} className="dir__item">
-                <span className="dir__icon" style={{ '--c': e.categories[0]?.color } as React.CSSProperties}><KindIcon kind={e.kind} width={18} height={18} /></span>
+                <span className="dir__icon" style={{ '--c': e.categories[0]?.color } as React.CSSProperties}>{initials(e.name)}</span>
                 <span className="dir__name">{e.name}</span>
                 <span className="dir__meta">
                   <span className="dir__years">{yearSpan(e.firstYear, e.lastYear)}</span>
                   <span className="dir__cats">{e.categories.map((c) => c.short).join(' · ')}</span>
+                  {!!e.professionChanges && <span className="badge-soft badge-soft--teal"><IconSwap width={11} height={11} /> mudou de atividade</span>}
                 </span>
+                <span className="dir__fav"><FavoriteButton kind="entity" id={e.id} /></span>
               </Link>
             </li>
           ))}
@@ -98,9 +108,9 @@ export default function DirectoryPage() {
 
       {pages > 1 && (
         <nav className="pager" aria-label="Paginação">
-          <button className="btn" disabled={page <= 1} onClick={() => set({ pagina: String(page - 1) })}>Anterior</button>
+          <button className="pill pill--ghost" disabled={page <= 1} onClick={() => set({ pagina: String(page - 1) })}>Anterior</button>
           <span>Página {page} de {pages}</span>
-          <button className="btn" disabled={page >= pages} onClick={() => set({ pagina: String(page + 1) })}>Próxima</button>
+          <button className="pill pill--ghost" disabled={page >= pages} onClick={() => set({ pagina: String(page + 1) })}>Próxima</button>
         </nav>
       )}
     </div>

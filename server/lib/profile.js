@@ -1,11 +1,67 @@
 // Monta os dados públicos: pontos do mapa, metadados e perfis.
 import { CATEGORIES, GROUPS, categoryInfo } from './categories.js';
+import { invalidateSearch } from './search.js';
 
 const PREC = { numero: 0, rua: 1, local: 2, aproximada: 3 };
 
 let cache = null;
+
+/**
+ * Atividades (categorias) de uma entidade ao longo do tempo.
+ * - spans: períodos contínuos em cada categoria;
+ * - changes: transições entre aparições consecutivas. Uma categoria que
+ *   some num ano em que ela nem foi transcrita não conta como abandono, e
+ *   uma que surge no primeiro ano em que passou a ser transcrita é marcada
+ *   como `seriesStart` (provavelmente a pessoa já exercia antes).
+ */
+export function professionTimeline(yearCats, cov) {
+  const years = [...yearCats.keys()].sort((a, b) => a - b);
+  const cats = [...new Set(years.flatMap((y) => [...yearCats.get(y)]))];
+  const spans = [];
+  for (const c of cats) {
+    let cur = null;
+    for (const y of years) {
+      if (yearCats.get(y).has(c)) {
+        if (cur) cur.to = y;
+        else cur = { category: c, from: y, to: y };
+      } else if (cur) {
+        spans.push(cur);
+        cur = null;
+      }
+    }
+    if (cur) spans.push(cur);
+  }
+  spans.sort((a, b) => a.from - b.from || a.category.localeCompare(b.category));
+  const changes = [];
+  for (let i = 1; i < years.length; i++) {
+    const prev = yearCats.get(years[i - 1]);
+    const curr = yearCats.get(years[i]);
+    const added = [...curr].filter((c) => !prev.has(c));
+    const removed = [...prev].filter((c) => !curr.has(c) && cov.get(c)?.has(years[i]));
+    if (!added.length && !removed.length) continue;
+    const seriesStart = added.filter((c) => !cov.get(c)?.has(years[i - 1]));
+    const realAdded = added.filter((c) => !seriesStart.includes(c));
+    changes.push({ year: years[i], from: years[i - 1], added, removed, seriesStart, real: realAdded.length > 0 || removed.length > 0 });
+  }
+  return { spans, changes };
+}
+
+function changeText(ch) {
+  const lab = (c) => categoryInfo(c).short.toLowerCase();
+  const list = (cs) => cs.map(lab).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  const realAdded = ch.added.filter((c) => !ch.seriesStart.includes(c));
+  const parts = [];
+  if (realAdded.length && ch.removed.length) parts.push(`Muda de atividade: de ${list(ch.removed)} para ${list(realAdded)}.`);
+  else {
+    if (realAdded.length) parts.push(`Passa a atuar também como ${list(realAdded)}.`);
+    if (ch.removed.length) parts.push(`Deixa de constar como ${list(ch.removed)}.`);
+  }
+  if (ch.seriesStart.length) parts.push(`Aparece também como ${list(ch.seriesStart)} (essa lista só começa a ser transcrita em ${ch.year}).`);
+  return parts.join(' ');
+}
 export function invalidate() {
   cache = null;
+  invalidateSearch();
 }
 
 function coverage(db) {
@@ -35,14 +91,32 @@ function build(db) {
   const ents = db.prepare('SELECT id, name, kind, slug FROM entities ORDER BY id').all();
   const entIdx = new Map(ents.map((e, i) => [e.id, i]));
 
-  const rows = db.prepare(`SELECT r.id rid, r.year, r.category, r.entity_id, l.idx, l.lat, l.lng, l.precision
+  const streetRows = db.prepare('SELECT id, name, current_name FROM streets ORDER BY name').all();
+  const stIdx = new Map(streetRows.map((st, i) => [st.id, i]));
+
+  // atividades por entidade e ano -> mudanças de profissão
+  const yc = new Map();
+  for (const r of db.prepare('SELECT entity_id, year, category FROM records WHERE hidden = 0 AND year IS NOT NULL').all()) {
+    if (!yc.has(r.entity_id)) yc.set(r.entity_id, new Map());
+    const m = yc.get(r.entity_id);
+    if (!m.has(r.year)) m.set(r.year, new Set());
+    m.get(r.year).add(r.category);
+  }
+  const entChanges = new Map();
+  for (const [id, m] of yc) {
+    const { changes } = professionTimeline(m, cov);
+    const real = changes.filter((c) => c.real);
+    if (real.length) entChanges.set(id, real.map((c) => [c.year, c.added.filter((x) => !c.seriesStart.includes(x)).map((x) => catIdx.get(x)), c.removed.map((x) => catIdx.get(x))]));
+  }
+
+  const rows = db.prepare(`SELECT r.id rid, r.year, r.category, r.entity_id, l.idx, l.lat, l.lng, l.precision, l.street_id
     FROM records r JOIN locations l ON l.record_id = r.id
     WHERE r.hidden = 0 AND r.year IS NOT NULL AND l.lat IS NOT NULL ORDER BY r.year, r.id, l.idx`).all();
   const points = [];
   for (const p of rows) {
     const ei = entIdx.get(p.entity_id);
     if (ei == null) continue;
-    points.push([p.year, ei, catIdx.get(p.category) ?? 0, Math.round(p.lat * 1e6) / 1e6, Math.round(p.lng * 1e6) / 1e6, p.rid, (PREC[p.precision] ?? 3) + (p.idx > 0 ? 10 : 0)]);
+    points.push([p.year, ei, catIdx.get(p.category) ?? 0, Math.round(p.lat * 1e6) / 1e6, Math.round(p.lng * 1e6) / 1e6, p.rid, (PREC[p.precision] ?? 3) + (p.idx > 0 ? 10 : 0), p.street_id ? stIdx.get(p.street_id) ?? -1 : -1]);
   }
 
   const meta = {
@@ -58,9 +132,13 @@ function build(db) {
     },
     updatedAt: new Date().toISOString(),
   };
-  const pointsPayload = JSON.stringify({ entities: ents.map((e) => [e.id, e.name, e.kind]), points });
+  const pointsPayload = JSON.stringify({
+    entities: ents.map((e) => [e.id, e.name, e.kind, e.slug, entChanges.get(e.id) || 0]),
+    streets: streetRows.map((st) => [st.id, st.name, st.current_name]),
+    points,
+  });
   const streets = buildStreets(db);
-  return { meta, metaJson: JSON.stringify(meta), pointsPayload, streetsJson: JSON.stringify(streets), cov, etag: `W/"${Date.now().toString(36)}"` };
+  return { meta, metaJson: JSON.stringify(meta), pointsPayload, streetsJson: JSON.stringify(streets), cov, entChanges, etag: `W/"${Date.now().toString(36)}"` };
 }
 
 function buildStreets(db) {
@@ -157,7 +235,7 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
       last.addressText = rs[0].address || last.addressText;
     } else {
       periods.push({
-        key, from: y, to: y, years: [y], addressText: rs[0].address,
+        key, from: y, to: y, years: [y], addressText: rs[0].address, streetId: loc?.streetId || null,
         streetName: loc?.streetName || loc?.street || null, currentName: loc?.currentName || null,
         number: loc?.number ?? null, lat: loc?.lat ?? null, lng: loc?.lng ?? null, precision: loc?.precision || null,
       });
@@ -191,7 +269,16 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
     const firstCats = [...catFirst.entries()].filter(([, y]) => y === years[0]).map(([c]) => categoryInfo(c).label.toLowerCase());
     events.push({ year: years[0], type: 'inicio', text: `Primeiro registro no Almanak (${firstCats.join(', ')}).` });
   }
-  for (const [c, y] of catFirst) if (y !== years[0]) events.push({ year: y, type: 'categoria', text: `Passa a constar também em ${categoryInfo(c).label.toLowerCase()}.` });
+  const yearCats = new Map();
+  for (const r of visible) {
+    if (!r.year) continue;
+    if (!yearCats.has(r.year)) yearCats.set(r.year, new Set());
+    yearCats.get(r.year).add(r.category);
+  }
+  const professions = professionTimeline(yearCats, cov);
+  for (const ch of professions.changes) {
+    events.push({ year: ch.year, type: ch.real ? 'profissao' : 'categoria', text: changeText(ch) });
+  }
   for (let i = 1; i < periods.length; i++) {
     const a = periods[i - 1];
     const b = periods[i];
@@ -231,7 +318,7 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
     const note = lastY >= seriesEnd ? ' A transcrição desta categoria termina neste ano, então a atividade pode ter continuado.' : '';
     events.push({ year: lastY, type: 'fim', text: `Último registro no Almanak.${note}` });
   }
-  const ORDER = { inicio: 0, categoria: 1, vinculo: 2, mudanca: 3, ausencia: 4, 'vinculo-fim': 5, fim: 6 };
+  const ORDER = { inicio: 0, profissao: 1, categoria: 1, vinculo: 2, mudanca: 3, ausencia: 4, 'vinculo-fim': 5, fim: 6 };
   events.sort((a, b) => a.year - b.year || ORDER[a.type] - ORDER[b.type]);
 
   const variants = new Map();
@@ -255,6 +342,10 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
     yearsActive: years,
     categories,
     periods: periods.map(({ key, ...p }) => p),
+    professions: {
+      spans: professions.spans.map((sp) => ({ ...sp, info: categoryInfo(sp.category) })),
+      changes: professions.changes.map((c) => ({ ...c, text: changeText(c) })),
+    },
     events,
     relationships,
     nameVariants: [...variants.entries()].map(([name, ys]) => ({ name, years: yrs(ys) })),

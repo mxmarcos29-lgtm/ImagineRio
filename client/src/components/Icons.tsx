@@ -36,6 +36,20 @@ export const IconRefresh = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><pa
 export const IconChevronUp = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M6 15l6-6 6 6" /></svg>;
 export const IconChevronDown = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M6 9l6 6 6-6" /></svg>;
 
+export const IconHeart = ({ filled, ...p }: { filled?: boolean } & SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)} fill={filled ? 'currentColor' : 'none'}><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.3a4.3 4.3 0 017.5 2.5C19.5 15.4 12 20 12 20z" /></svg>
+);
+export const IconExpand = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>;
+export const IconCrosshair = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><circle cx="12" cy="12" r="7" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>;
+export const IconPlus = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M12 5v14M5 12h14" /></svg>;
+export const IconMinus = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M5 12h14" /></svg>;
+export const IconSwap = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></svg>;
+export const IconBriefcase = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18" /></svg>;
+export const IconSort = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" /></svg>;
+export const IconLogout = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l-4-4 4-4M6 12h10" /></svg>;
+export const IconRoad = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M6 21L10 3M18 21L14 3M12 7v2M12 13v2M12 19v1" /></svg>;
+export const IconSparkle = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>;
+
 export function KindIcon({ kind, ...p }: { kind: string } & SVGProps<SVGSVGElement>) {
   if (kind === 'firma') return <IconUsers {...p} />;
   if (kind === 'instituicao') return <IconBuilding {...p} />;

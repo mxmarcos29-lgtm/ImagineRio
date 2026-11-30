@@ -43,6 +43,12 @@ interface Props {
   flyTo: FlyTarget | null;
   onSelect: (p: MapPoint) => void;
   onTrajectoryClick?: (year: number) => void;
+  /** entidade destacada (ex.: cartão com o mouse em cima na lista) */
+  hoverEntityId?: number | null;
+  /** traçado do lugar selecionado na busca */
+  placeGeom?: [number, number][] | null;
+  onBoundsChange?: (b: L.LatLngBounds) => void;
+  onReady?: (m: L.Map) => void;
 }
 
 function streetLabel(s: Street, year: number) {
@@ -62,19 +68,20 @@ export default function MapView(props: Props) {
     base?: L.TileLayer;
     hist?: L.Layer & { setOpacity?: (o: number) => void };
     markers?: L.Layer;
+    place?: L.Layer;
     moves?: L.LayerGroup;
     traj?: L.LayerGroup;
     streets?: L.LayerGroup;
   }>({});
   const cb = useRef(props);
   cb.current = props;
+  const markerEls = useRef<Map<number, L.Marker[]>>(new Map());
 
   // criação do mapa
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = L.map(el.current, { center: RIO_CENTER, zoom: RIO_ZOOM, zoomControl: false, minZoom: 10, maxZoom: 20, attributionControl: true });
-    L.control.zoom({ position: 'topright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(m);
-    L.control.scale({ position: 'bottomleft', imperial: false }).addTo(m);
+    L.control.scale({ position: 'bottomright', imperial: false }).addTo(m);
     m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     const updateZoomClass = () => {
       const z = m.getZoom();
@@ -83,7 +90,10 @@ export default function MapView(props: Props) {
     };
     m.on('zoomend', updateZoomClass);
     updateZoomClass();
+    m.on('moveend', () => cb.current.onBoundsChange?.(m.getBounds()));
     map.current = m;
+    cb.current.onReady?.(m);
+    setTimeout(() => cb.current.onBoundsChange?.(m.getBounds()), 0);
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(el.current);
     return () => {
@@ -165,6 +175,7 @@ export default function MapView(props: Props) {
       : L.layerGroup();
     const sel = props.selectedEntityId;
     const markers: L.Marker[] = [];
+    markerEls.current = new Map();
     for (const p of props.points) {
       const color = cats[p.cat]?.color || '#888';
       const isSel = p.entityId === sel;
@@ -183,12 +194,38 @@ export default function MapView(props: Props) {
       mk.bindTooltip(`<strong>${escapeHtml(p.name)}</strong><br><span>${escapeHtml(cats[p.cat]?.short || '')}</span>`, { direction: 'top', offset: [0, -8], opacity: 0.95 });
       mk.on('click', () => cb.current.onSelect(p));
       markers.push(mk);
+      if (!markerEls.current.has(p.entityId)) markerEls.current.set(p.entityId, []);
+      markerEls.current.get(p.entityId)!.push(mk);
     }
     if (group instanceof MarkerClusterGroup) group.addLayers(markers);
     else markers.forEach((mk) => group.addLayer(mk));
     m.addLayer(group as unknown as L.Layer);
     layers.current.markers = group as unknown as L.Layer;
   }, [props.points, props.categories, props.cluster, props.selectedEntityId]);
+
+  // destaque ao passar o mouse sobre um cartão da lista
+  useEffect(() => {
+    const id = props.hoverEntityId;
+    if (!id) return;
+    const mks = markerEls.current.get(id) || [];
+    mks.forEach((mk) => mk.getElement()?.classList.add('pin--hover'));
+    return () => mks.forEach((mk) => mk.getElement()?.classList.remove('pin--hover'));
+  }, [props.hoverEntityId, props.points]);
+
+  // lugar escolhido na busca
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    if (layers.current.place) m.removeLayer(layers.current.place);
+    layers.current.place = undefined;
+    const g = props.placeGeom;
+    if (!g || !g.length) return;
+    const layer = g.length === 1
+      ? L.circleMarker(g[0], { radius: 26, color: '#ff6b3d', weight: 3, fillColor: '#ff6b3d', fillOpacity: 0.12, interactive: false })
+      : L.polyline(g, { color: '#ff6b3d', weight: 10, opacity: 0.45, lineCap: 'round', interactive: false });
+    layer.addTo(m);
+    layers.current.place = layer;
+  }, [props.placeGeom]);
 
   // mudanças de endereço (seta do endereço anterior para o atual)
   useEffect(() => {

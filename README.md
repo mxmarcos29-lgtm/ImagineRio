@@ -1,11 +1,23 @@
-# ImagineRio · Saúde no Rio oitocentista
+# Histórias Atlânticas
 
 Mapa interativo dos profissionais e estabelecimentos de saúde do Rio de Janeiro no século XIX
 (médicos, boticários, barbeiros, parteiras, dentistas, drogarias, casas de saúde…), a partir das
 entradas do **Almanak Laemmert** de 1844 a 1889.
 
-- **Mapa com linha do tempo**: escolha o ano (ou aperte ▶) e veja quem estava onde. Setas mostram
-  quem mudou de endereço desde a edição anterior e há um filtro para mostrar só quem mudou.
+- **Página de apresentação** (`/`) com busca rápida, destaques, números do projeto e chamada para criar conta.
+- **Mapa com linha do tempo** (`/mapa`): escolha o ano (ou aperte ▶) e veja quem estava onde. Layout em
+  três colunas no computador (filtros · mapa · resultados) e mapa em tela cheia com gaveta no celular.
+  Setas mostram quem mudou de endereço; filtros rápidos para quem mudou de endereço ou de atividade.
+- **Busca estilo Google Maps** no topo do mapa: sugere pessoas/firmas (por todas as grafias registradas),
+  ruas (nomes antigos e atuais), categorias e anos; tolera erros de digitação e grafia antiga
+  (“Catete” acha “Cattete”, “Teófilo Otoni” acha a Rua das Violas). Enter filtra o mapa pelo texto.
+  A lista de resultados acompanha a área visível do mapa.
+- **Mudanças de profissão**: o histórico mostra quando alguém passa a atuar em outra área ou deixa de
+  constar numa lista (ex.: barbeiro → dentista), com faixas de atividades por ano. Ausências em anos em que
+  a lista nem foi transcrita não contam como mudança.
+- **Contas de usuário e favoritos**: qualquer pessoa cria conta (e-mail e senha), favorita pessoas, firmas
+  e ruas, escreve anotações e filtra o mapa pelos favoritos (`/conta`).
+- **Páginas de lugares** (`/local/:id`): quem esteve em cada rua, quando e em que número.
 - **Perfis**: cada pessoa, firma ou instituição tem um perfil com a trajetória pela cidade (mapa e lista
   de endereços), uma linha do tempo de eventos, as grafias do nome, os anúncios e todas as fontes.
 - **Vínculos e parcerias**: sociedades (“Fulano & C.”), sucessões (viúvas, “successores de…”),
@@ -25,14 +37,15 @@ npm run build
 npm start
 ```
 
-Abra <http://localhost:3000>. Na primeira execução o banco (`data/imaginerio.db`) é criado
+Abra <http://localhost:3000>. Na primeira execução o banco (`data/historias-atlanticas.db`) é criado
 automaticamente a partir de `data/almanak.json` e `data/gazetteer.json` (leva poucos segundos).
 
 Para desenvolver com recarregamento automático: `npm run dev` (site em <http://localhost:5173>).
 
 ### Acesso administrativo
 
-Em desenvolvimento é criado o usuário `admin` / senha `admin`. **Troque antes de publicar:**
+Visitantes criam conta em `/entrar`. A área administrativa (`/admin`) é exclusiva de contas com papel
+de administrador. Em desenvolvimento é criado o usuário `admin` / senha `admin`. **Troque antes de publicar:**
 
 ```bash
 npm run admin:create -- seu_usuario uma-senha-forte
@@ -46,7 +59,7 @@ Em produção (`NODE_ENV=production`) nenhum usuário padrão é criado: defina 
 | Variável | Para quê |
 | --- | --- |
 | `PORT` | Porta HTTP (padrão 3000) |
-| `DB_PATH` | Caminho do banco SQLite (padrão `data/imaginerio.db`) |
+| `DB_PATH` | Caminho do banco SQLite (padrão `data/historias-atlanticas.db`) |
 | `ADMIN_USER`, `ADMIN_PASSWORD` | Cria o primeiro administrador |
 | `COOKIE_SECURE=1` | Força cookie `Secure` (use atrás de HTTPS) |
 
@@ -55,12 +68,12 @@ Em produção (`NODE_ENV=production`) nenhum usuário padrão é criado: defina 
 Qualquer serviço que rode Node serve (Render, Railway, Fly.io, um VPS…). Há um `Dockerfile`:
 
 ```bash
-docker build -t imaginerio-saude .
-docker run -p 3000:3000 -v $(pwd)/dados:/app/data-db -e ADMIN_PASSWORD=troque-isto imaginerio-saude
+docker build -t historias-atlanticas .
+docker run -p 3000:3000 -v $(pwd)/dados:/app/data-db -e ADMIN_PASSWORD=troque-isto historias-atlanticas
 ```
 
-O volume guarda o banco, ou seja, **as correções feitas pelos administradores**. Faça backup desse
-arquivo (`imaginerio.db`) — ou exporte o CSV pelo painel — regularmente.
+O volume guarda o banco, ou seja, **as correções dos administradores e as contas/favoritos dos usuários**.
+Faça backup desse arquivo (`historias-atlanticas.db`) — ou exporte o CSV pelo painel — regularmente.
 
 ## Organização
 
@@ -79,11 +92,13 @@ server/
   lib/address.js      separa e normaliza endereços ("Rua d'Alfandega" = "Rua da Alfândega")
   lib/geocode.js      posiciona cada endereço no traçado da rua pelo número
   lib/analysis.js     agrupa perfis, detecta duplicatas, vínculos e gera sugestões
-  lib/profile.js      dados do mapa e montagem dos perfis/linha do tempo
-  routes/             API pública e administrativa
+  lib/profile.js      dados do mapa, perfis, linha do tempo e mudanças de profissão
+  lib/search.js       busca tolerante (pessoas, ruas, categorias, anos)
+  lib/auth.js         contas, sessões e papéis (visitante / administrador)
+  routes/             API pública, contas/favoritos e administração
 client/src/
-  pages/              Mapa, Perfil, Diretório, Sobre
-  components/         mapa (Leaflet), linha do tempo, painéis
+  pages/              Apresentação, Mapa, Perfil, Lugar, Diretório, Conta, Entrar, Sobre
+  components/         mapa (Leaflet), busca, filtros, resultados, linha do tempo, painéis
   admin/              área administrativa
   config.ts           camadas de mapa (inclusive mapas históricos)
 ```

@@ -5,12 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'imaginerio-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'historias-'));
 process.env.DB_PATH = path.join(tmp, 'test.db');
 
 const { openDb, closeDb } = await import('../db.js');
 const { initializeDatabase } = await import('../lib/init.js');
 const { buildProfile, getCache } = await import('../lib/profile.js');
+const { search } = await import('../lib/search.js');
 
 test('importa a planilha, localiza endereços e gera perfis', () => {
   const db = openDb();
@@ -27,6 +28,16 @@ test('importa a planilha, localiza endereços e gera perfis', () => {
   const p = buildProfile(db, 'antonio-ferreira-alves');
   assert.ok(p.relationships.some((r) => r.other.name.startsWith('Antonio Ferreira Alves e C')));
   assert.ok(p.periods.length >= 1);
+
+  // mudança de profissão: Antonio Ramos dos Santos passa a constar como dentista em 1850
+  const ars = buildProfile(db, 'antonio-ramos-dos-santos');
+  assert.ok(ars.professions.changes.some((c) => c.year === 1850 && c.real && c.added.includes('Dentistas')));
+  assert.ok(ars.events.some((e) => e.type === 'profissao'));
+
+  // busca tolerante: erro de digitação e nome atual de rua
+  assert.ok(search(db, 'antronio jose antunes').entities.some((e) => e.name === 'Antonio José Antunes'));
+  assert.equal(search(db, 'teofilo otoni').streets[0].name, 'Rua das Violas');
+  assert.equal(search(db, 'ouvidor 1860').year, 1860);
 
   const cache = getCache(db);
   assert.ok(JSON.parse(cache.pointsPayload).points.length > 15000);

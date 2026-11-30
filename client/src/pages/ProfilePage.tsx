@@ -3,14 +3,17 @@ import { Link, useParams } from 'react-router-dom';
 import Spinner from '../components/Spinner';
 import MiniMap from '../components/MiniMap';
 import ReportDialog from '../components/ReportDialog';
-import { IconFlag, IconLink, IconPin, KindIcon } from '../components/Icons';
+import { IconFlag, IconLink, IconPin, IconSwap, KindIcon } from '../components/Icons';
+import FavoriteButton from '../components/FavoriteButton';
+import ProfessionLanes from '../components/ProfessionLanes';
 import { getProfile } from '../lib/api';
 import { KIND_LABEL, PRECISION_LABEL, compactYears, plural, yearSpan } from '../lib/format';
 import type { Profile, ProfileEvent } from '../lib/types';
 
 const EVENT_LABEL: Record<ProfileEvent['type'], string> = {
   inicio: 'Início',
-  categoria: 'Nova atividade',
+  categoria: 'Nova lista',
+  profissao: 'Mudança de atividade',
   mudanca: 'Mudança',
   ausencia: 'Ausência',
   vinculo: 'Vínculo',
@@ -34,8 +37,8 @@ export default function ProfilePage() {
     setP(null);
     setError(null);
     setActive(null);
-    getProfile(id).then((x) => { setP(x); document.title = `${x.entity.name} · ImagineRio`; }).catch((e) => setError(e.message));
-    return () => { document.title = 'ImagineRio · Saúde no Rio oitocentista'; };
+    getProfile(id).then((x) => { setP(x); document.title = `${x.entity.name} · Histórias Atlânticas`; }).catch((e) => setError(e.message));
+    return () => { document.title = 'Histórias Atlânticas'; };
   }, [id]);
 
   const color = p?.categories[0]?.color;
@@ -50,7 +53,7 @@ export default function ProfilePage() {
     return [...m.entries()];
   }, [p]);
 
-  if (error) return <div className="page page--narrow"><h1>Perfil não encontrado</h1><p>{error}</p><Link to="/pessoas" className="btn">Ver diretório</Link></div>;
+  if (error) return <div className="page page--narrow"><h1>Perfil não encontrado</h1><p>{error}</p><Link to="/pessoas" className="pill pill--dark">Ver diretório</Link></div>;
   if (!p) return <Spinner label="Carregando perfil…" />;
 
   const moves = p.events.filter((e) => e.type === 'mudanca').length;
@@ -72,8 +75,9 @@ export default function ProfilePage() {
           </div>
         </div>
         <div className="profile__actions">
-          <Link className="btn btn--primary" to={`/?e=${p.entity.id}&ano=${p.firstYear ?? ''}`}><IconPin width={16} /> Ver no mapa</Link>
-          <button className="btn" onClick={() => setReport(true)}><IconFlag width={16} /> Sugerir correção</button>
+          <Link className="pill pill--dark" to={`/mapa?e=${p.entity.id}&ano=${p.firstYear ?? ''}`}><IconPin width={14} /> Ver no mapa</Link>
+          <FavoriteButton kind="entity" id={p.entity.id} variant="pill" />
+          <button className="pill pill--ghost" onClick={() => setReport(true)}><IconFlag width={14} /> Sugerir correção</button>
         </div>
       </header>
 
@@ -83,6 +87,7 @@ export default function ProfilePage() {
         <div><dt>Endereços</dt><dd>{p.periods.length}</dd></div>
         <div><dt>Mudanças</dt><dd>{moves}</dd></div>
         <div><dt>Vínculos</dt><dd>{p.relationships.length}</dd></div>
+        <div><dt>Mudanças de atividade</dt><dd>{p.professions.changes.filter((c) => c.real).length}</dd></div>
       </dl>
       {p.entity.notes && <p className="profile__notes">{p.entity.notes}</p>}
 
@@ -97,7 +102,7 @@ export default function ProfilePage() {
                   <span className="periods__n" style={{ '--c': color } as React.CSSProperties}>{i + 1}</span>
                   <span className="periods__years">{yearSpan(per.from, per.to)}</span>
                   <span className="periods__addr">
-                    {per.addressText}
+                    {per.streetId ? <Link to={`/local/${per.streetId}`} onClick={(e) => e.stopPropagation()}>{per.addressText}</Link> : per.addressText}
                     {per.currentName && per.currentName !== per.streetName && <small>atual: {per.currentName}</small>}
                     {per.lat == null && <small className="warn">sem localização no mapa</small>}
                     {per.precision === 'aproximada' && <small>{PRECISION_LABEL.aproximada}</small>}
@@ -124,6 +129,21 @@ export default function ProfilePage() {
           </ol>
         </section>
       </div>
+
+      {p.professions.spans.length > 0 && p.firstYear && (
+        <section className="card" aria-labelledby="h-prof">
+          <h2 id="h-prof">Atividades ao longo do tempo</h2>
+          <p className="muted small">Em que listas do Almanak este registro aparece a cada ano. Mudanças de atividade ficam destacadas abaixo.</p>
+          <ProfessionLanes spans={p.professions.spans} from={p.firstYear} to={p.lastYear!} />
+          {p.professions.changes.length > 0 && (
+            <ul className="changes">
+              {p.professions.changes.map((c) => (
+                <li key={c.year} className={c.real ? 'is-real' : ''}><strong>{c.year}</strong> <IconSwap width={14} /> {c.text}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section className="card" aria-labelledby="h-rel">
         <h2 id="h-rel">Vínculos, sociedades e sucessões</h2>
@@ -194,7 +214,7 @@ export default function ProfilePage() {
           </table>
         </div>
         {recordsByYear.length > 8 && (
-          <button className="btn" onClick={() => setShowAll((s) => !s)}>{showAll ? 'Mostrar menos' : `Mostrar todos os ${recordsByYear.length} anos`}</button>
+          <button className="pill pill--ghost" onClick={() => setShowAll((s) => !s)}>{showAll ? 'Mostrar menos' : `Mostrar todos os ${recordsByYear.length} anos`}</button>
         )}
       </section>
 

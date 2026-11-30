@@ -9,6 +9,7 @@ import { ensureAdmin } from './lib/auth.js';
 import { initializeDatabase } from './lib/init.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
+import accountRoutes from './routes/account.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -33,6 +34,7 @@ app.use((req, res, next) => {
 });
 
 app.use('/api/admin', adminRoutes);
+app.use('/api', accountRoutes);
 app.use('/api', publicRoutes);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
 
@@ -48,4 +50,4 @@ app.use((err, req, res, _next) => {
   res.status(500).json({ error: 'Erro interno no servidor.' });
 });
 
-app.listen(PORT, () => console.info(`ImagineRio Saúde rodando em http://localhost:${PORT}`));
+app.listen(PORT, () => console.info(`Histórias Atlânticas rodando em http://localhost:${PORT}`));

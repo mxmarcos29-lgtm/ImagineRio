@@ -544,7 +544,7 @@ router.get('/export.csv', (req, res) => {
   const esc = (v) => (v == null ? '' : /[",\n;]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
   const csv = '﻿' + [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="imaginerio-saude-${new Date().toISOString().slice(0, 10)}.csv"`);
+  res.setHeader('Content-Disposition', `attachment; filename="historias-atlanticas-${new Date().toISOString().slice(0, 10)}.csv"`);
   audit(req.user.username, 'exportar CSV');
   res.send(csv);
 });

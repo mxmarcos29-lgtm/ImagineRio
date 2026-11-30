@@ -1,38 +1,73 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { IconClose, IconMenu } from './Icons';
+import { IconArrowRight, IconClose, IconHeart, IconLogout, IconMenu, IconUser } from './Icons';
+import Logo from './Logo';
+import { useAuth } from '../lib/auth';
+import { initials } from '../lib/format';
 
 const LINKS = [
-  { to: '/', label: 'Mapa', end: true },
-  { to: '/pessoas', label: 'Pessoas e estabelecimentos' },
-  { to: '/sobre', label: 'Sobre o projeto' },
+  { to: '/', label: 'Início', end: true },
+  { to: '/mapa', label: 'Mapa' },
+  { to: '/pessoas', label: 'Pessoas e lugares' },
+  { to: '/sobre', label: 'Sobre' },
 ];
+
+function UserMenu() {
+  const { user, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+  if (!user) return null;
+  return (
+    <div className="usermenu" ref={ref}>
+      <button className="avatar-btn" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)} title={user.name}>
+        <span className="avatar">{initials(user.name) || <IconUser width={16} />}</span>
+      </button>
+      {open && (
+        <div className="usermenu__pop" role="menu">
+          <div className="usermenu__who"><strong>{user.name}</strong><span>{user.username}</span></div>
+          <Link role="menuitem" to="/conta" onClick={() => setOpen(false)}><IconHeart width={16} /> Meus favoritos</Link>
+          {user.role === 'admin' && <Link role="menuitem" to="/admin" onClick={() => setOpen(false)}><IconUser width={16} /> Administração</Link>}
+          <button role="menuitem" onClick={() => { setOpen(false); logout(); }}><IconLogout width={16} /> Sair</button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  const { user, ready } = useAuth();
   useEffect(() => setOpen(false), [loc.pathname]);
+  const isMap = loc.pathname.startsWith('/mapa');
   return (
-    <header className="header">
-      <Link to="/" className="brand" aria-label="ImagineRio Saúde — página inicial">
-        <svg className="brand__logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-9.4 0-17 7.4-17 16.6C15 37 32 56 32 56s17-19 17-31.4C49 15.4 41.4 8 32 8z" fill="currentColor" /><path d="M29 17h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#1f3a4a" /></svg>
-        <span className="brand__text">
-          <strong>ImagineRio</strong>
-          <span>Saúde no Rio oitocentista</span>
-        </span>
-      </Link>
-      <button className="header__toggle" aria-expanded={open} aria-controls="menu-principal" onClick={() => setOpen((o) => !o)}>
-        {open ? <IconClose /> : <IconMenu />}
-        <span className="sr-only">Menu</span>
-      </button>
-      <nav id="menu-principal" className={`nav ${open ? 'nav--open' : ''}`} aria-label="Principal">
-        {LINKS.map((l) => (
-          <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `nav__link ${isActive || (l.to === '/' && loc.pathname === '/mapa') ? 'is-active' : ''}`}>
-            {l.label}
-          </NavLink>
-        ))}
-        <NavLink to="/admin" className={({ isActive }) => `nav__link nav__link--admin ${isActive ? 'is-active' : ''}`}>Administração</NavLink>
-      </nav>
+    <header className={`header ${isMap ? 'header--map' : ''}`}>
+      <div className="header__inner">
+        <Link to="/" className="brand" aria-label="Histórias Atlânticas — início">
+          <Logo />
+          <span className="brand__name">Histórias Atlânticas</span>
+        </Link>
+        <nav id="menu-principal" className={`nav ${open ? 'nav--open' : ''}`} aria-label="Principal">
+          {LINKS.map((l) => (
+            <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `nav__link ${isActive ? 'is-active' : ''}`}>{l.label}</NavLink>
+          ))}
+          {!user && ready && <Link to="/entrar" className="nav__link nav__link--mobile">Entrar</Link>}
+        </nav>
+        <div className="header__actions">
+          {ready && !user && <Link className="pill pill--ghost hide-sm" to={`/entrar?volta=${encodeURIComponent(loc.pathname + loc.search)}`}>Entrar</Link>}
+          {!isMap && <Link className="pill pill--dark hide-sm" to="/mapa">Explorar mapa <IconArrowRight width={14} /></Link>}
+          <UserMenu />
+          <button className="header__toggle" aria-expanded={open} aria-controls="menu-principal" onClick={() => setOpen((o) => !o)}>
+            {open ? <IconClose /> : <IconMenu />}
+            <span className="sr-only">Menu</span>
+          </button>
+        </div>
+      </div>
     </header>
   );
 }
