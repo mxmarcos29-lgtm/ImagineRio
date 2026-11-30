@@ -49,6 +49,10 @@ interface Props {
   placeGeom?: [number, number][] | null;
   onBoundsChange?: (b: L.LatLngBounds) => void;
   onReady?: (m: L.Map) => void;
+  /** clique num agrupamento: lista das entidades que estão nele */
+  onClusterClick?: (c: { entityIds: number[]; bounds: L.LatLngBounds; count: number }) => void;
+  /** agrupamento aberto (destacado no mapa) */
+  clusterHighlight?: L.LatLngBounds | null;
 }
 
 function streetLabel(s: Street, year: number) {
@@ -69,6 +73,7 @@ export default function MapView(props: Props) {
     hist?: L.Layer & { setOpacity?: (o: number) => void };
     markers?: L.Layer;
     place?: L.Layer;
+    clusterHl?: L.Layer;
     moves?: L.LayerGroup;
     traj?: L.LayerGroup;
     streets?: L.LayerGroup;
@@ -144,7 +149,10 @@ export default function MapView(props: Props) {
       ? new MarkerClusterGroup({
         maxClusterRadius: (z: number) => (z >= 17 ? 22 : z >= 15 ? 38 : 55),
         showCoverageOnHover: false,
-        spiderfyOnMaxZoom: true,
+        // o clique abre a lista no painel (tratado abaixo), sem zoom automático
+        zoomToBoundsOnClick: false,
+        spiderfyOnMaxZoom: false,
+        spiderLegPolylineOptions: { weight: 2.5, color: '#141414', opacity: 0.55 },
         disableClusteringAtZoom: 19,
         chunkedLoading: true,
         clusterLabel: (c: { getChildCount: () => number }) => `${c.getChildCount()} registros neste local`,
@@ -166,7 +174,7 @@ export default function MapView(props: Props) {
           });
           const size = total < 10 ? 30 : total < 50 ? 36 : total < 200 ? 44 : 52;
           return L.divIcon({
-            html: `<div class="cluster${sel ? ' cluster--sel' : ''}" style="--pie: conic-gradient(${stops.join(',')})"><span>${total}</span></div>`,
+            html: `<div class="cluster${sel ? ' cluster--sel' : ''}" style="--pie: conic-gradient(${stops.join(',')})" title="Ver os ${total} registros deste grupo"><span>${total}</span></div>`,
             className: 'cluster-wrap',
             iconSize: [size, size],
           });
@@ -197,7 +205,19 @@ export default function MapView(props: Props) {
       if (!markerEls.current.has(p.entityId)) markerEls.current.set(p.entityId, []);
       markerEls.current.get(p.entityId)!.push(mk);
     }
-    if (group instanceof MarkerClusterGroup) group.addLayers(markers);
+    if (group instanceof MarkerClusterGroup) {
+      group.addLayers(markers);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (group as any).on('clusterclick', (e: { layer: any }) => {
+        const c = e.layer;
+        const children: L.Marker[] = c.getAllChildMarkers();
+        const ids = [...new Set(children.map((mk) => (mk.options as { entityId: number }).entityId))];
+        cb.current.onClusterClick?.({ entityIds: ids, bounds: c.getBounds(), count: children.length });
+        // registros no mesmo endereço (não se separam com zoom): abre em leque
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        if ((group as any)._neverSplits?.(c) || m.getZoom() >= 18) c.spiderfy();
+      });
+    }
     else markers.forEach((mk) => group.addLayer(mk));
     m.addLayer(group as unknown as L.Layer);
     layers.current.markers = group as unknown as L.Layer;
@@ -211,6 +231,30 @@ export default function MapView(props: Props) {
     mks.forEach((mk) => mk.getElement()?.classList.add('pin--hover'));
     return () => mks.forEach((mk) => mk.getElement()?.classList.remove('pin--hover'));
   }, [props.hoverEntityId, props.points]);
+
+  // agrupamento aberto: círculo laranja ao redor (tamanho em pixels, sempre visível)
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const b = props.clusterHighlight;
+    const draw = () => {
+      if (layers.current.clusterHl) m.removeLayer(layers.current.clusterHl);
+      layers.current.clusterHl = undefined;
+      if (!b) return;
+      const z = m.getZoom();
+      const diag = m.project(b.getSouthWest(), z).distanceTo(m.project(b.getNorthEast(), z));
+      const layer = L.circleMarker(b.getCenter(), {
+        radius: Math.max(34, diag / 2 + 22), color: '#ff6b3d', weight: 3, dashArray: '6 6',
+        fillColor: '#ff6b3d', fillOpacity: 0.12, interactive: false, className: 'cluster-hl',
+      });
+      layer.addTo(m);
+      layer.bringToBack();
+      layers.current.clusterHl = layer;
+    };
+    draw();
+    m.on('zoomend', draw);
+    return () => { m.off('zoomend', draw); };
+  }, [props.clusterHighlight]);
 
   // lugar escolhido na busca
   useEffect(() => {

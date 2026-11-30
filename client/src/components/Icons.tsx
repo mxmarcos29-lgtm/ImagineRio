@@ -50,6 +50,10 @@ export const IconLogout = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><pat
 export const IconRoad = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M6 21L10 3M18 21L14 3M12 7v2M12 13v2M12 19v1" /></svg>;
 export const IconSparkle = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>;
 
+export const IconEye = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>;
+export const IconEyeOff = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2" /></svg>;
+export const IconLayersStack = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><circle cx="9" cy="9" r="5" /><circle cx="15" cy="15" r="5" /></svg>;
+
 export function KindIcon({ kind, ...p }: { kind: string } & SVGProps<SVGSVGElement>) {
   if (kind === 'firma') return <IconUsers {...p} />;
   if (kind === 'instituicao') return <IconBuilding {...p} />;

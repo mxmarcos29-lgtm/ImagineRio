@@ -10,7 +10,8 @@ import ResultsList, { type ResultItem, type SortKey } from '../components/Result
 import SearchBar from '../components/SearchBar';
 import Spinner from '../components/Spinner';
 import Logo from '../components/Logo';
-import { IconChevronDown, IconChevronUp, IconCrosshair, IconExpand, IconFilter, IconHeart, IconMinus, IconMove, IconPlus, IconSwap } from '../components/Icons';
+import { IconArrowLeft, IconChevronDown, IconChevronUp, IconCrosshair, IconExpand, IconEye, IconEyeOff, IconFilter, IconHeart, IconMinus, IconMove, IconPlus, IconSwap } from '../components/Icons';
+import { ResultCard } from '../components/ResultsList';
 import { BASE_LAYERS, RIO_CENTER, RIO_ZOOM } from '../config';
 import { useMapData } from '../lib/useMapData';
 import { getPlace, getProfile, getStreets, searchAll } from '../lib/api';
@@ -36,6 +37,8 @@ export default function MapPage() {
   const selectedId = params.get('e') ? Number(params.get('e')) : null;
   const placeId = params.get('lugar');
   const kind = (params.get('tipo') || '') as Kind | '';
+  // modo foco: só a pessoa selecionada e sua trajetória
+  const focus = !!selectedId && params.get('foco') === '1';
   const q = params.get('q') || '';
   const narrow = isNarrow();
   const toggles: ToggleState = {
@@ -78,6 +81,7 @@ export default function MapPage() {
   const [sort, setSort] = useState<SortKey>('relevancia');
   const [qIds, setQIds] = useState<Set<number> | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [clusterSel, setClusterSel] = useState<{ entityIds: number[]; bounds: L.LatLngBounds; count: number } | null>(null);
   const mapRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
@@ -166,11 +170,17 @@ export default function MapPage() {
   }, [data, catPoints, year, categories]);
   const movers = useMemo(() => new Set(allMoves.map((m) => m.entityId)), [allMoves]);
 
-  const visiblePoints = useMemo(() => catPoints.filter((p) =>
-    (!toggles.onlyMovers || movers.has(p.entityId) || p.entityId === selectedId)
-    && (!toggles.onlyProfession || changesThisYear.has(p.entityId) || p.entityId === selectedId)),
-  [catPoints, toggles.onlyMovers, toggles.onlyProfession, movers, changesThisYear, selectedId]);
-  const moves = toggles.moves || toggles.onlyMovers ? allMoves.filter((m) => !toggles.onlyProfession || changesThisYear.has(m.entityId)) : [];
+  const visiblePoints = useMemo(() => (focus
+    ? yearPoints.filter((p) => p.entityId === selectedId)
+    : catPoints.filter((p) =>
+      (!toggles.onlyMovers || movers.has(p.entityId) || p.entityId === selectedId)
+      && (!toggles.onlyProfession || changesThisYear.has(p.entityId) || p.entityId === selectedId))),
+  [focus, yearPoints, catPoints, toggles.onlyMovers, toggles.onlyProfession, movers, changesThisYear, selectedId]);
+  const moves = focus ? [] : toggles.moves || toggles.onlyMovers ? allMoves.filter((m) => !toggles.onlyProfession || changesThisYear.has(m.entityId)) : [];
+
+  // agrupamento aberto deixa de valer quando o ano ou os filtros mudam
+  const ocultarStr = params.get('ocultar') || '';
+  useEffect(() => { setClusterSel(null); }, [year, ocultarStr, kind, q, toggles.onlyMovers, toggles.onlyProfession, toggles.onlyFavorites]);
 
   // itens da lista (uma linha por entidade)
   const allItems: ResultItem[] = useMemo(() => {
@@ -223,6 +233,13 @@ export default function MapPage() {
     );
   }, [place, data, yearPoints, allItems, movers, changesThisYear]);
 
+  const clusterItems = useMemo(() => {
+    if (!clusterSel) return [];
+    const ids = new Set(clusterSel.entityIds);
+    const span = (it: ResultItem) => (data?.entityYears.get(it.entityId)?.length ?? 0);
+    return allItems.filter((it) => ids.has(it.entityId)).sort((a, b) => span(b) - span(a));
+  }, [clusterSel, allItems, data]);
+
   const trajectory: TrajectoryStop[] | null = useMemo(() => {
     if (!profile) return null;
     return profile.periods.filter((p) => p.lat != null && p.lng != null).map((p) => ({
@@ -260,6 +277,27 @@ export default function MapPage() {
       else mapRef.current.fitBounds(g, { padding: [60, 60], maxZoom: 17 });
     }
   }, [place]);
+
+  // ao ligar o modo foco, enquadra a trajetória inteira
+  useEffect(() => {
+    if (!focus || !profile || !mapRef.current) return;
+    const pts = profile.periods.filter((p) => p.lat != null).map((p) => [p.lat!, p.lng!] as [number, number]);
+    if (pts.length === 1) setFlyTo({ lat: pts[0][0], lng: pts[0][1], zoom: 17, nonce: Date.now() });
+    else if (pts.length > 1) mapRef.current.fitBounds(pts, fitPadding());
+  }, [focus, profile]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleFocus = () => {
+    // no celular, recolhe a gaveta para a trajetória ficar visível
+    if (!focus && isNarrow()) setSheet('peek');
+    update({ foco: focus ? null : '1' });
+  };
+
+  /** margens para enquadrar algo sem ficar atrás da busca, da linha do tempo ou da gaveta */
+  function fitPadding(): L.FitBoundsOptions {
+    const h = mapRef.current?.getSize().y ?? 600;
+    return isNarrow()
+      ? { paddingTopLeft: [40, 150], paddingBottomRight: [40, Math.min(h * 0.45, 260)], maxZoom: 17 }
+      : { paddingTopLeft: [60, 140], paddingBottomRight: [60, 150], maxZoom: 17 };
+  }
 
   const onSelectPoint = useCallback((p: MapPoint) => {
     setPlaying(false);
@@ -338,7 +376,9 @@ export default function MapPage() {
     side = (
       <EntityPanel
         profile={profile} error={profileError} year={year} categories={categories}
-        onBack={() => update({ e: null }, false)}
+        onBack={() => update({ e: null, foco: null }, false)}
+        backLabel={clusterSel ? 'Voltar ao grupo' : 'Voltar aos resultados'}
+        focus={focus} onToggleFocus={toggleFocus}
         onYear={(y) => { setPlaying(false); setYear(y); }}
         onFocus={(lat, lng) => setFlyTo({ lat, lng, nonce: Date.now() })}
         onSelectEntity={(id) => selectEntity(id, { goYear: true })}
@@ -349,6 +389,25 @@ export default function MapPage() {
     side = (
       <PlacePanel place={place} year={year} items={placeItems} categories={categories} onBack={() => update({ lugar: null }, false)}
         onSelect={(it) => selectEntity(it.entityId, { fly: true })} onHover={setHover} />
+    );
+  } else if (clusterSel) {
+    side = (
+      <div className="side__body">
+        <button className="link-btn" onClick={() => setClusterSel(null)}><IconArrowLeft width={16} /> Voltar aos resultados</button>
+        <div className="grouphead">
+          <span className="grouphead__icon" aria-hidden="true">{clusterSel.count}</span>
+          <div>
+            <h2>{clusterItems.length === 1 ? '1 pessoa ou estabelecimento' : `${clusterItems.length} pessoas e estabelecimentos`} neste grupo</h2>
+            <p className="muted small">{clusterSel.count} registros próximos em {year}, marcados em laranja no mapa.</p>
+          </div>
+        </div>
+        <div className="btn-row mb">
+          <button className="pill pill--dark pill--sm" onClick={() => { if (isNarrow()) setSheet('peek'); mapRef.current?.fitBounds(clusterSel.bounds.pad(0.3), { ...fitPadding(), maxZoom: 19 }); }}><IconPlus width={14} /> Aproximar neste grupo</button>
+        </div>
+        <div className="results__grid results__grid--compact">
+          {clusterItems.map((it) => <ResultCard key={it.entityId} it={it} categories={categories} onSelect={(x) => selectEntity(x.entityId, { fly: true })} onHover={setHover} />)}
+        </div>
+      </div>
     );
   } else {
     side = (
@@ -382,6 +441,8 @@ export default function MapPage() {
           baseLayer={baseLayer} historicalLayer={histLayer} historicalOpacity={histOpacity} flyTo={flyTo}
           onSelect={onSelectPoint} onTrajectoryClick={(y) => { setPlaying(false); setYear(y); }}
           hoverEntityId={hover} placeGeom={place?.place.geom ?? null}
+          clusterHighlight={focus ? null : clusterSel?.bounds ?? null}
+          onClusterClick={(c) => { setPlaying(false); setClusterSel(c); update({ e: null, lugar: null, foco: null }, false); setSheet('half'); }}
           onBoundsChange={setBounds} onReady={(m) => { mapRef.current = m; }}
         />
 
@@ -420,7 +481,13 @@ export default function MapPage() {
           </div>
           <button className="ctl" onClick={() => setFlyTo({ lat: RIO_CENTER[0], lng: RIO_CENTER[1], zoom: RIO_ZOOM, nonce: Date.now() })} aria-label="Centralizar no Centro do Rio"><IconCrosshair width={18} /></button>
         </div>
-        <label className="areapill">
+        {selectedId && (
+          <button className={`focuspill ${focus ? 'is-on' : ''}`} aria-pressed={focus} onClick={toggleFocus}>
+            {focus ? <IconEye width={16} /> : <IconEyeOff width={16} />}
+            {focus ? 'Mostrar todos os pontos' : 'Mostrar só esta pessoa'}
+          </button>
+        )}
+        <label className={`areapill ${selectedId ? 'is-hidden' : ''}`}>
           <input type="checkbox" checked={areaOnly} onChange={(e) => update({ area: e.target.checked ? null : '0' })} />
           <span className="areapill__box" aria-hidden="true" />
           Listar só o que está visível no mapa
@@ -439,7 +506,7 @@ export default function MapPage() {
             <span className="grip" />
           </button>
           <span className="side__peek">
-            {selectedId ? (profile?.entity.name ?? 'Carregando…') : placeId ? (place?.place.name ?? 'Carregando…') : `${items.length.toLocaleString('pt-BR')} resultados em ${year}`}
+            {selectedId ? (profile?.entity.name ?? 'Carregando…') : placeId ? (place?.place.name ?? 'Carregando…') : clusterSel ? `${clusterItems.length} neste grupo` : `${items.length.toLocaleString('pt-BR')} resultados em ${year}`}
           </span>
           <button className="side__toggle" onClick={() => setSheet(sheet === 'peek' ? 'half' : 'peek')} aria-label={sheet === 'peek' ? 'Mostrar lista' : 'Mostrar mapa'}>
             {sheet === 'peek' ? <IconChevronUp width={18} /> : <IconChevronDown width={18} />}

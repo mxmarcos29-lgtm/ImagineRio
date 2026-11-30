@@ -12,6 +12,10 @@ entradas do **Almanak Laemmert** de 1844 a 1889.
   ruas (nomes antigos e atuais), categorias e anos; tolera erros de digitação e grafia antiga
   (“Catete” acha “Cattete”, “Teófilo Otoni” acha a Rua das Violas). Enter filtra o mapa pelo texto.
   A lista de resultados acompanha a área visível do mapa.
+- **Modo foco**: com uma pessoa selecionada, “Mostrar só esta pessoa” esconde os demais pontos e
+  enquadra a trajetória inteira.
+- **Agrupamentos**: clicar num círculo numerado destaca o grupo em laranja e lista no painel quem está
+  ali; registros no mesmo endereço também se abrem em leque no mapa.
 - **Mudanças de profissão**: o histórico mostra quando alguém passa a atuar em outra área ou deixa de
   constar numa lista (ex.: barbeiro → dentista), com faixas de atividades por ano. Ausências em anos em que
   a lista nem foi transcrita não contam como mudança.

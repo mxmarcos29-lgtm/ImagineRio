@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Spinner from './Spinner';
 import FavoriteButton from './FavoriteButton';
 import ProfessionLanes from './ProfessionLanes';
-import { IconArrowLeft, IconArrowRight, IconLink, IconSwap, IconTarget, KindIcon } from './Icons';
+import { IconArrowLeft, IconArrowRight, IconEye, IconEyeOff, IconLink, IconSwap, IconTarget, KindIcon } from './Icons';
 import { KIND_LABEL, PRECISION_LABEL, initials, plural, yearSpan } from '../lib/format';
 import type { Category, Profile } from '../lib/types';
 
@@ -16,9 +16,12 @@ interface Props {
   onFocus: (lat: number, lng: number) => void;
   onSelectEntity: (id: number) => void;
   onSelectPlace?: (streetId: string) => void;
+  focus?: boolean;
+  onToggleFocus?: () => void;
+  backLabel?: string;
 }
 
-export default function EntityPanel({ profile, error, year, onBack, onYear, onFocus, onSelectEntity, onSelectPlace }: Props) {
+export default function EntityPanel({ profile, error, year, onBack, onYear, onFocus, onSelectEntity, onSelectPlace, focus, onToggleFocus, backLabel = 'Voltar aos resultados' }: Props) {
   if (error) return <div className="side__body"><button className="link-btn" onClick={onBack}><IconArrowLeft width={16} /> Voltar</button><p>{error}</p></div>;
   if (!profile) return <div className="side__body"><Spinner label="Carregando perfil…" inline /></div>;
 
@@ -33,7 +36,7 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
 
   return (
     <div className="side__body entity">
-      <button className="link-btn" onClick={onBack}><IconArrowLeft width={16} /> Voltar aos resultados</button>
+      <button className="link-btn" onClick={onBack}><IconArrowLeft width={16} /> {backLabel}</button>
 
       <header className="dhead">
         <div className="dhead__visual" style={{ '--c': color } as React.CSSProperties}>
@@ -46,6 +49,12 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
           {p.categories.map((c) => <span key={c.key} className="chip" style={{ '--c': c.color } as React.CSSProperties}>{c.short}</span>)}
         </div>
         <p className="small muted">No Almanak de <strong>{yearSpan(p.firstYear, p.lastYear)}</strong> · {plural(ys.length, 'ano com registro', 'anos com registro')}</p>
+        {onToggleFocus && (
+          <button className={`focusbtn ${focus ? 'is-on' : ''}`} aria-pressed={!!focus} onClick={onToggleFocus}>
+            {focus ? <IconEye width={16} /> : <IconEyeOff width={16} />}
+            {focus ? 'Mostrar todos os pontos de novo' : 'Mostrar só esta trajetória no mapa'}
+          </button>
+        )}
       </header>
 
       <section className="dsec">
