@@ -44,6 +44,11 @@ npm start
 Abra <http://localhost:3000>. Na primeira execução o banco (`data/historias-atlanticas.db`) é criado
 automaticamente a partir de `data/almanak.json` e `data/gazetteer.json` (leva poucos segundos).
 
+**No Windows**, o jeito mais fácil é dar dois cliques em **`testar.bat`**, na pasta do projeto. Ele confere o
+Node.js, baixa as atualizações (`git pull`), instala as dependências, gera o site, abre o servidor numa janela
+própria e o navegador já em <http://localhost:3000>. O menu também roda os testes, recria o banco e cria
+administradores.
+
 Para desenvolver com recarregamento automático: `npm run dev` (site em <http://localhost:5173>).
 
 ### Acesso administrativo
