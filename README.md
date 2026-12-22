@@ -51,6 +51,18 @@ administradores.
 
 Para desenvolver com recarregamento automático: `npm run dev` (site em <http://localhost:5173>).
 
+### Privacidade (LGPD)
+
+A página `/privacidade` descreve o que o site guarda. **Antes de abrir ao público**, preencha o responsável e o
+contato em `PRIVACY`, no arquivo `client/src/config.ts`, e peça a revisão do encarregado de dados da instituição.
+Se mudar o que o site coleta ou os serviços externos que usa, atualize também `client/src/pages/PrivacyPage.tsx`.
+
+### Senha esquecida
+
+O site não envia e-mails sozinho. O pedido feito em `/recuperar-senha` aparece em **Administração → Contas**, onde a
+equipe gera um link de uso único (48 horas) e o envia ao e-mail da conta. Contas de administração são recuperadas com
+o comando da seção seguinte.
+
 ### Acesso administrativo
 
 Visitantes criam conta em `/entrar`. A área administrativa (`/admin`) é exclusiva de contas com papel
@@ -107,6 +119,11 @@ npm run db:restore -- <nome.db>   # restaura (com o servidor fechado)
 
 Em *Administração → Histórico*, cada ação tem **Desfazer**. Ações feitas antes desta função existir não podem
 ser desfeitas.
+
+### Revisão pelo teclado
+
+Na tela **Revisão**: `J`/`K` próxima e anterior, `A` aprovar, `R` rejeitar, `1`/`2` manter o nome de A ou B, `X`
+selecionar e `Z` desfazer a última decisão (ou o último lote). Os atalhos podem ser desligados na própria tela.
 
 ## Organização
 

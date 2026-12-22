@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { ensureAdmin, TEST_MODE } from './lib/auth.js';
 import { scheduleBackups } from './lib/backup.js';
+import { schedulePurge } from './lib/privacy.js';
 import { initializeDatabase, upgradeDatabase } from './lib/init.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
@@ -24,6 +25,7 @@ if (db.prepare('SELECT COUNT(*) n FROM records').get().n === 0) {
 upgradeDatabase(db);
 ensureAdmin();
 scheduleBackups();
+schedulePurge();
 
 const app = express();
 // Só confiar no endereço informado por um proxy quando houver um de fato

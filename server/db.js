@@ -114,6 +114,13 @@ CREATE TABLE IF NOT EXISTS sessions (
   user_id INTEGER NOT NULL,
   expires_at TEXT NOT NULL
 );
+-- recuperação de senha: pedido do usuário e link de uso único (guardado só o hash)
+CREATE TABLE IF NOT EXISTS password_resets (
+  user_id INTEGER PRIMARY KEY,
+  requested_at TEXT,
+  token_hash TEXT,
+  expires_at TEXT
+);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 
 CREATE TABLE IF NOT EXISTS favorites (

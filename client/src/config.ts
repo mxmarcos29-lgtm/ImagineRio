@@ -57,3 +57,11 @@ export const HISTORICAL_LAYERS: HistoricalLayer[] = [];
 
 export const RIO_CENTER: [number, number] = [-22.9045, -43.1815];
 export const RIO_ZOOM = 15;
+
+/** Dados exibidos na Política de privacidade. Preencha antes de abrir o site ao público. */
+export const PRIVACY = {
+  /** Instituição ou pessoa responsável pelo site, ex.: "Laboratório X, Universidade Y" */
+  controller: '',
+  /** E-mail para pedidos sobre dados pessoais (de preferência institucional) */
+  contact: '',
+};

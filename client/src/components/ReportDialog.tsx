@@ -47,6 +47,7 @@ export default function ReportDialog({ entityId, entityName, onClose }: { entity
           <label>Contato (opcional)
             <input type="text" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="E-mail ou nome, caso a equipe precise falar com você" />
           </label>
+          <p className="legal">O contato só é visto pela equipe e é apagado 180 dias depois de o relato ser resolvido. <a href="/privacidade" target="_blank" rel="noreferrer">Política de privacidade</a></p>
           {state === 'error' && <p className="error">{err}</p>}
           <div className="btn-row">
             <button type="button" className="btn" onClick={onClose}>Cancelar</button>

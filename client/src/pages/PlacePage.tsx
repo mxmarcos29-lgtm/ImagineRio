@@ -89,7 +89,7 @@ export default function PlacePage() {
           <div className="yearbars">
             {years.map((y) => (
               <button key={y} className={`yearbars__bar ${yearSel === y ? 'is-on' : ''}`} style={{ height: `${10 + (d.years[y] / peak) * 90}%` }}
-                title={`${y}: ${d.years[y]}`} onClick={() => setYearSel(yearSel === y ? null : y)} />
+                title={`${y}: ${d.years[y]}`} aria-pressed={yearSel === y} onClick={() => setYearSel(yearSel === y ? null : y)} />
             ))}
           </div>
           <div className="yearbars__axis"><span>{years[0]}</span><span>{years[years.length - 1]}</span></div>
@@ -105,10 +105,16 @@ export default function PlacePage() {
           <h2>Quem esteve aqui {yearSel ? `em ${yearSel}` : ''} ({people.length})</h2>
           {yearSel && <button className="link-btn" onClick={() => setYearSel(null)}>ver todos os anos</button>}
         </div>
-        <label className="search mb">
+        <div className="placefilter mb">
+        <label className="search">
           <IconSearch />
           <input type="search" placeholder="Filtrar por nome…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filtrar por nome" />
         </label>
+        <select value={yearSel ?? ''} onChange={(e) => setYearSel(e.target.value ? Number(e.target.value) : null)} aria-label="Filtrar por ano">
+          <option value="">Todos os anos</option>
+          {years.map((y) => <option key={y} value={y}>{y}</option>)}
+        </select>
+        </div>
         <ul className="dir">
           {people.map((x) => (
             <li key={x.id}>

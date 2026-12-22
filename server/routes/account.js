@@ -1,10 +1,13 @@
 // Contas de visitantes: cadastro, login e favoritos.
 import { Router } from 'express';
 import { openDb, now } from '../db.js';
-import { createUser, currentUser, login, logout, rateAllowed, rateHit, requireUser, startSession } from '../lib/auth.js';
+import { checkPassword, createUser, currentUser, login, logout, rateAllowed, rateHit, requestReset, requireUser, resetTokenUser, setPassword, startSession, MIN_PASSWORD } from '../lib/auth.js';
 import { categoryInfo } from '../lib/categories.js';
 
 const router = Router();
+const SHORT = `A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`;
+const shortPassword = (p) => typeof p !== 'string' || p.length < MIN_PASSWORD || p.length > 200;
+const BUSY = 'Muitas tentativas. Aguarde alguns minutos.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 router.post('/auth/register', (req, res) => {
@@ -14,7 +17,7 @@ router.post('/auth/register', (req, res) => {
   const nm = String(name || '').trim().slice(0, 80);
   if (!nm) return res.status(400).json({ error: 'Informe seu nome.' });
   if (!EMAIL_RE.test(em)) return res.status(400).json({ error: 'Informe um e-mail válido.' });
-  if (String(password || '').length < 8) return res.status(400).json({ error: 'A senha precisa ter pelo menos 8 caracteres.' });
+  if (shortPassword(password)) return res.status(400).json({ error: SHORT });
   const db = openDb();
   if (db.prepare('SELECT 1 FROM users WHERE username = ? COLLATE NOCASE').get(em)) {
     rateHit(req.ip, 'register');
@@ -47,6 +50,68 @@ router.post('/auth/logout', (req, res) => {
 
 router.get('/auth/me', (req, res) => {
   res.json({ user: currentUser(req) });
+});
+
+// ---------------------------------------------------------------- senha
+// O site não envia e-mails: o pedido aparece para a equipe, que manda um link
+// de uso único ao e-mail da conta. A resposta não revela se a conta existe.
+router.post('/auth/forgot', (req, res) => {
+  if (!rateAllowed(req.ip, 'forgot', 5)) return res.status(429).json({ error: BUSY });
+  rateHit(req.ip, 'forgot');
+  const em = String(req.body?.email || '').trim();
+  if (!EMAIL_RE.test(em)) return res.status(400).json({ error: 'Informe um e-mail válido.' });
+  requestReset(em);
+  res.json({ ok: true });
+});
+
+router.post('/auth/reset', (req, res) => {
+  if (!rateAllowed(req.ip, 'reset', 10)) return res.status(429).json({ error: BUSY });
+  const { token, password } = req.body || {};
+  if (shortPassword(password)) return res.status(400).json({ error: SHORT });
+  const id = resetTokenUser(String(token || ''));
+  if (!id) {
+    rateHit(req.ip, 'reset');
+    return res.status(400).json({ error: 'Este link já foi usado ou expirou. Peça um novo.' });
+  }
+  setPassword(id, password);
+  res.json({ ok: true });
+});
+
+router.post('/me/password', requireUser, (req, res) => {
+  const { current, password } = req.body || {};
+  if (!rateAllowed(req.user.id, 'password')) return res.status(429).json({ error: BUSY });
+  if (shortPassword(password)) return res.status(400).json({ error: SHORT });
+  if (!checkPassword(req.user.id, String(current || ''))) {
+    rateHit(req.user.id, 'password');
+    return res.status(400).json({ error: 'A senha atual não confere.' });
+  }
+  setPassword(req.user.id, password); // encerra as sessões em outros aparelhos
+  startSession(res, req, req.user.id);
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------- dados pessoais
+router.patch('/me', requireUser, (req, res) => {
+  const name = String(req.body?.name || '').trim().slice(0, 80);
+  if (!name) return res.status(400).json({ error: 'Informe seu nome.' });
+  openDb().prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, req.user.id);
+  res.json({ user: { ...req.user, name } });
+});
+
+/** Cópia de tudo o que o site guarda sobre a pessoa. */
+router.get('/me/export', requireUser, (req, res) => {
+  const db = openDb();
+  const u = db.prepare('SELECT username, display_name, created_at FROM users WHERE id = ?').get(req.user.id);
+  const favs = db.prepare(`SELECT f.kind, f.note, f.created_at, COALESCE(e.name, s.name) name FROM favorites f
+    LEFT JOIN entities e ON f.kind = 'entity' AND e.id = CAST(f.target AS INTEGER)
+    LEFT JOIN streets s ON f.kind = 'street' AND s.id = f.target WHERE f.user_id = ? ORDER BY f.created_at`).all(req.user.id);
+  const sessions = db.prepare('SELECT expires_at FROM sessions WHERE user_id = ?').all(req.user.id);
+  res.setHeader('Content-Disposition', 'attachment; filename="meus-dados.json"');
+  res.type('json').send(JSON.stringify({
+    conta: { nome: u.display_name, email: u.username, criada_em: u.created_at },
+    favoritos: favs.map((f) => ({ tipo: f.kind === 'entity' ? 'pessoa ou estabelecimento' : 'lugar', nome: f.name, anotacao: f.note, salvo_em: f.created_at })),
+    sessoes_abertas: sessions.map((s) => ({ expira_em: s.expires_at })),
+  }, null, 2));
 });
 
 // ---------------------------------------------------------------- favoritos
@@ -102,6 +167,7 @@ router.delete('/me', requireUser, (req, res) => {
   const db = openDb();
   db.prepare('DELETE FROM favorites WHERE user_id = ?').run(req.user.id);
   db.prepare('DELETE FROM sessions WHERE user_id = ?').run(req.user.id);
+  db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(req.user.id);
   db.prepare('DELETE FROM users WHERE id = ?').run(req.user.id);
   logout(req, res);
   res.json({ ok: true });

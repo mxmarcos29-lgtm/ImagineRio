@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth';
 import { initials, yearSpan } from '../lib/format';
 import type { Favorite } from '../lib/types';
 import Spinner from '../components/Spinner';
+import AccountSettings from '../components/AccountSettings';
 import FavoriteButton from '../components/FavoriteButton';
 import { IconPin, IconRoad, KindIcon } from '../components/Icons';
 
@@ -78,7 +79,7 @@ export default function AccountPage() {
           {list.map((f) => f.kind === 'entity' && f.entity ? (
             <article key={f.target} className="favcard">
               <div className="favcard__top">
-                <span className="favcard__avatar" style={{ background: f.entity.categories[0]?.color }}>{initials(f.entity.name) || <KindIcon kind={f.entity.kind} />}</span>
+                <span className="favcard__avatar" style={{ '--c': f.entity.categories[0]?.color } as React.CSSProperties}>{initials(f.entity.name) || <KindIcon kind={f.entity.kind} />}</span>
                 <div className="favcard__title">
                   <Link to={`/perfil/${f.entity.slug}`}><strong>{f.entity.name}</strong></Link>
                   <span className="muted small">{f.entity.categories.map((c) => c.short).join(' · ')} · {yearSpan(f.entity.first, f.entity.last)}</span>
@@ -111,13 +112,7 @@ export default function AccountPage() {
         </div>
       )}
 
-      {user.role !== 'admin' && (
-        <p className="mt small"><button className="link-btn" onClick={async () => {
-          if (!confirm('Excluir sua conta e todos os favoritos? Esta ação não pode ser desfeita.')) return;
-          await api('/me', { method: 'DELETE' });
-          window.location.href = '/';
-        }}>Excluir minha conta</button></p>
-      )}
+      <AccountSettings user={user} />
     </div>
   );
 }

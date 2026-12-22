@@ -106,12 +106,13 @@ export default function ProfilePage() {
                   <span className="periods__n" style={{ '--c': color } as React.CSSProperties}>{i + 1}</span>
                   <span className="periods__years">{yearSpan(per.from, per.to)}</span>
                   <span className="periods__addr">
-                    {per.streetId ? <Link to={`/local/${per.streetId}`} onClick={(e) => e.stopPropagation()}>{per.addressText}</Link> : per.addressText}
+                    {per.addressText}
                     {per.currentName && per.currentName !== per.streetName && <small>atual: {per.currentName}</small>}
                     {per.lat == null && <small className="warn">sem localização no mapa</small>}
                     {per.precision === 'aproximada' && <small>{PRECISION_LABEL.aproximada}</small>}
                   </span>
                 </button>
+                {per.streetId && <Link className="periods__place" to={`/local/${per.streetId}`} aria-label={`Ver quem mais estava em ${per.streetName}`}>rua</Link>}
               </li>
             ))}
           </ol>

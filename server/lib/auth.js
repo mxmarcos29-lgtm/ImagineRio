@@ -30,7 +30,7 @@ export function createUser(username, password, { role = 'admin', name = '' } = {
 
 /** Modo de teste local (`--teste`): permite admin/admin e só aceita acesso deste computador. */
 export const TEST_MODE = process.argv.includes('--teste');
-const MIN_PASSWORD = 8;
+export const MIN_PASSWORD = 8;
 
 /** Garante um administrador e nunca deixa a senha de teste valer fora do modo de teste. */
 export function ensureAdmin(log = console) {
@@ -67,6 +67,44 @@ export function ensureAdmin(log = console) {
     createUser('admin', pass, { role: 'admin', name: 'Administração' });
     log.warn(`Administrador criado. Usuário: admin  Senha: ${pass}  (anote; não será mostrada de novo)`);
   }
+}
+
+const RESET_HOURS = 48;
+const sha = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
+
+/** Troca a senha e encerra todas as sessões e links de recuperação da conta. */
+export function setPassword(userId, password) {
+  const db = openDb();
+  db.prepare('UPDATE users SET pass_hash = ? WHERE id = ?').run(hashPassword(password), userId);
+  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+  db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(userId);
+}
+
+export function checkPassword(userId, password) {
+  const u = openDb().prepare('SELECT pass_hash FROM users WHERE id = ?').get(userId);
+  return !!u && verifyPassword(password, u.pass_hash);
+}
+
+/** Registra um pedido de recuperação. Contas da equipe são recuperadas pelo servidor. */
+export function requestReset(email) {
+  const db = openDb();
+  const u = db.prepare("SELECT id FROM users WHERE username = ? COLLATE NOCASE AND role = 'user'").get(email);
+  if (u) db.prepare('INSERT INTO password_resets(user_id, requested_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET requested_at = excluded.requested_at').run(u.id, now());
+}
+
+/** Cria um link de uso único; o anterior deixa de valer. */
+export function createResetToken(userId) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const expires = new Date(Date.now() + RESET_HOURS * 3600e3).toISOString();
+  openDb().prepare(`INSERT INTO password_resets(user_id, token_hash, expires_at) VALUES(?,?,?)
+    ON CONFLICT(user_id) DO UPDATE SET requested_at = NULL, token_hash = excluded.token_hash, expires_at = excluded.expires_at`).run(userId, sha(token), expires);
+  return { token, expires };
+}
+
+/** Conta a que um link de recuperação ainda válido pertence. */
+export function resetTokenUser(token) {
+  const r = openDb().prepare("SELECT p.user_id, p.expires_at FROM password_resets p JOIN users u ON u.id = p.user_id WHERE p.token_hash = ? AND u.role = 'user'").get(sha(token));
+  return r && r.expires_at > now() ? r.user_id : null;
 }
 
 function parseCookies(header = '') {

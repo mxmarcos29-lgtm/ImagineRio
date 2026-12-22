@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { entryKey, openDb, now, audit } from '../db.js';
 import { action, undoAction } from '../lib/undo.js';
 import { BACKUP_DIR, createBackup, listBackups, validBackupName } from '../lib/backup.js';
-import { requireAdmin } from '../lib/auth.js';
+import { createResetToken, requireAdmin } from '../lib/auth.js';
 import { invalidate, buildProfile, relLabel } from '../lib/profile.js';
 import { rebuildLocations } from '../lib/geocode.js';
 import { analyze, createEntity, mergeEntities, refreshEntityName } from '../lib/analysis.js';
@@ -67,6 +67,7 @@ router.get('/stats', (req, res) => {
     entities: db.prepare('SELECT COUNT(*) n FROM entities').get().n,
     streets: db.prepare('SELECT COUNT(*) n FROM streets').get().n,
     relationships: db.prepare('SELECT status, COUNT(*) n FROM relationships GROUP BY status').all(),
+    resetRequests: db.prepare('SELECT COUNT(*) n FROM password_resets WHERE requested_at IS NOT NULL').get().n,
     pending: Object.fromEntries(pending.map((p) => [p.type, p.n])),
     resolved: Object.fromEntries(resolved.map((p) => [p.status, p.n])),
     locations: parts,
@@ -74,13 +75,44 @@ router.get('/stats', (req, res) => {
   });
 });
 
+// ---------------------------------------------------------------- contas de visitantes
+router.get('/users', (req, res) => {
+  res.json({ items: openDb().prepare(`SELECT u.id, u.username email, u.display_name name, u.created_at, p.requested_at,
+      CASE WHEN p.token_hash IS NOT NULL AND p.expires_at > ? THEN p.expires_at END link_expires
+    FROM users u LEFT JOIN password_resets p ON p.user_id = u.id WHERE u.role = 'user'
+    ORDER BY p.requested_at IS NULL, p.requested_at, u.created_at DESC`).all(now()) });
+});
+
+router.post('/users/:id/reset-link', (req, res) => {
+  const u = openDb().prepare("SELECT id FROM users WHERE id = ? AND role = 'user'").get(Number(req.params.id));
+  if (!u) return res.status(404).json({ error: 'Conta não encontrada.' });
+  const link = createResetToken(u.id);
+  audit(req.user.username, 'gerar link de senha', `conta:${u.id}`);
+  res.json(link);
+});
+
 // ---------------------------------------------------------------- sugestões
+/** Indícios que ajudam a decidir se dois perfis são a mesma pessoa. */
+function duplicateClues(db, a, b) {
+  const years = db.prepare(`SELECT COUNT(*) n FROM (SELECT year FROM records WHERE entity_id = ? AND hidden = 0 AND year IS NOT NULL
+    INTERSECT SELECT year FROM records WHERE entity_id = ? AND hidden = 0)`).get(a, b).n;
+  const PLACE = "SELECT l.street_id || ':' || l.number || l.suffix FROM locations l JOIN records r ON r.id = l.record_id WHERE r.entity_id = ? AND r.hidden = 0 AND l.street_id IS NOT NULL AND l.number IS NOT NULL";
+  const places = db.prepare(`SELECT COUNT(*) n FROM (${PLACE} INTERSECT ${PLACE})`).get(a, b).n;
+  // no mesmo ano e na mesma lista, em lugares diferentes: sinal de que são duas pessoas
+  const apart = db.prepare(`SELECT COUNT(DISTINCT x.year) n FROM records x JOIN records y ON y.year = x.year AND y.category = x.category
+    WHERE x.entity_id = ? AND y.entity_id = ? AND x.hidden = 0 AND y.hidden = 0
+      AND EXISTS(SELECT 1 FROM locations WHERE record_id = x.id AND street_id IS NOT NULL) AND EXISTS(SELECT 1 FROM locations WHERE record_id = y.id AND street_id IS NOT NULL)
+      AND NOT EXISTS(SELECT 1 FROM locations p JOIN locations q ON q.record_id = y.id AND q.street_id = p.street_id WHERE p.record_id = x.id)`).get(a, b).n;
+  return { years, places, apart };
+}
+
 function enrich(db, s) {
   const p = json(s.payload);
   const out = { ...s, payload: p };
   if (s.type === 'duplicata') {
     out.a = entitySummary(db, p.a);
     out.b = entitySummary(db, p.b);
+    if (out.a && out.b) out.clues = duplicateClues(db, p.a, p.b);
   } else if (s.type === 'vinculo') {
     const r = db.prepare('SELECT * FROM relationships WHERE id = ?').get(p.relationship);
     if (r) out.relationship = { ...r, a: entitySummary(db, r.a_id), b: entitySummary(db, r.b_id), labelA: relLabel(r.type, 'a') };
@@ -106,6 +138,8 @@ router.get('/suggestions', (req, res) => {
   const order = req.query.order === 'recentes' ? 'id DESC' : 'confidence DESC, id';
   let rows = db.prepare(`SELECT * FROM suggestions WHERE status = ? ${type ? 'AND type = ?' : ''} ORDER BY ${order}`).all(...[status, type].filter(Boolean));
   if (q) rows = rows.filter((r) => fold(r.title).includes(q));
+  const [lo, hi] = { alta: [0.8, 2], media: [0.6, 0.8], baixa: [0, 0.6] }[req.query.conf] || [0, 2];
+  rows = rows.filter((r) => r.confidence >= lo && r.confidence < hi);
   const counts = Object.fromEntries(db.prepare('SELECT type, COUNT(*) n FROM suggestions WHERE status = ? GROUP BY type').all(status).map((r) => [r.type, r.n]));
   res.json({ total: rows.length, counts, page, items: rows.slice((page - 1) * limit, page * limit).map((s) => enrich(db, s)) });
 });
@@ -198,6 +232,9 @@ function rejectSuggestion(db, s, body, user) {
   return s.type === 'logradouro' ? 'all' : null;
 }
 
+/** Ação recém-registrada, para a tela oferecer "Desfazer". */
+const lastAuditId = (db) => db.prepare('SELECT MAX(id) id FROM audit').get().id;
+
 router.post('/suggestions/:id/:action', (req, res) => {
   if (!['approve', 'reject'].includes(req.params.action)) return res.status(404).json({ error: 'Ação inválida.' });
   const db = openDb();
@@ -206,8 +243,9 @@ router.post('/suggestions/:id/:action', (req, res) => {
   if (s.status !== 'pendente') return res.status(409).json({ error: 'Esta sugestão já foi resolvida.' });
   try {
     const relocate = action(() => (req.params.action === 'approve' ? applySuggestion : rejectSuggestion)(db, s, req.body || {}, req.user.username));
+    const undo = [lastAuditId(db)];
     afterChange(db, { relocate });
-    res.json({ ok: true });
+    res.json({ ok: true, undo });
   } catch (e) {
     res.status(400).json({ error: e.message });
   }
@@ -215,24 +253,26 @@ router.post('/suggestions/:id/:action', (req, res) => {
 
 router.post('/suggestions/bulk', (req, res) => {
   const db = openDb();
-  const { ids = [], action } = req.body || {};
-  if (!['approve', 'reject'].includes(action)) return res.status(400).json({ error: 'Ação inválida.' });
+  const { ids = [], action: verb } = req.body || {};
+  if (!['approve', 'reject'].includes(verb)) return res.status(400).json({ error: 'Ação inválida.' });
   let ok = 0;
   const errors = [];
+  const undo = [];
   let relocate = null;
   for (const id of ids.slice(0, 500)) {
     const s = db.prepare("SELECT * FROM suggestions WHERE id = ? AND status = 'pendente'").get(Number(id));
     if (!s) continue;
     try {
-      const r = action(() => (action === 'approve' ? applySuggestion : rejectSuggestion)(db, s, {}, req.user.username));
+      const r = action(() => (verb === 'approve' ? applySuggestion : rejectSuggestion)(db, s, {}, req.user.username));
       relocate = relocate || r;
+      undo.unshift(lastAuditId(db)); // a mais nova primeiro
       ok++;
     } catch (e) {
       errors.push(`${s.title}: ${e.message}`);
     }
   }
   afterChange(db, { relocate });
-  res.json({ ok, errors });
+  res.json({ ok, errors, undo });
 });
 
 // ---------------------------------------------------------------- registros
@@ -567,6 +607,24 @@ router.post('/audit/:id/undo', (req, res) => {
   }
   afterChange(openDb(), { relocate: 'all' });
   res.json({ ok: true });
+});
+
+// várias de uma vez (um lote da Revisão), da mais nova para a mais antiga
+router.post('/audit/undo', (req, res) => {
+  const ids = (Array.isArray(req.body?.ids) ? req.body.ids : []).map(Number).filter(Number.isInteger).slice(0, 500).sort((a, b) => b - a);
+  let ok = 0;
+  let error = null;
+  for (const id of ids) {
+    try {
+      undoAction(id, req.user.username);
+      ok++;
+    } catch (e) {
+      error ??= e.message;
+    }
+  }
+  if (ok) afterChange(openDb(), { relocate: 'all' });
+  if (!ok) return res.status(409).json({ error: error || 'Nada para desfazer.' });
+  res.json({ ok, error });
 });
 
 // ---------------------------------------------------------------- cópias de segurança

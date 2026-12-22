@@ -146,7 +146,7 @@ export default function SearchBar(props: Props) {
                     <span className="sugg-item__meta">{it.data.people} pessoas</span>
                   </>)}
                   {it.type === 'category' && (<>
-                    <span className="sugg-item__icon" style={{ background: it.data.color, color: '#fff' }}><IconFilter width={14} height={14} /></span>
+                    <span className="sugg-item__icon" style={{ background: `color-mix(in srgb, ${it.data.color} 65%, #000)`, color: '#fff' }}><IconFilter width={14} height={14} /></span>
                     <span className="sugg-item__main"><strong>{it.data.label}</strong><small>Mostrar só esta categoria</small></span>
                   </>)}
                   {it.type === 'year' && (<>

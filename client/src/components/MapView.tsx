@@ -65,6 +65,30 @@ function streetLabel(s: Street, year: number) {
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
+const isActivate = (e: KeyboardEvent) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return false;
+  e.preventDefault();
+  return true;
+};
+
+/**
+ * No toque, a área invisível de um pin pode cobrir o vizinho: vale o pin
+ * visível cujo centro está mais perto do dedo.
+ */
+function nearestMarker(hit: L.Marker, all: L.Marker[], ev: MouseEvent) {
+  if (!ev?.clientX || !matchMedia('(pointer: coarse)').matches) return hit;
+  let best = hit;
+  let min = Infinity;
+  for (const mk of all) {
+    const el = mk.getElement();
+    if (!el?.isConnected) continue;
+    const r = el.getBoundingClientRect();
+    const d = Math.hypot(r.left + r.width / 2 - ev.clientX, r.top + r.height / 2 - ev.clientY);
+    if (d < min) { min = d; best = mk; }
+  }
+  return best;
+}
+
 export default function MapView(props: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -184,6 +208,7 @@ export default function MapView(props: Props) {
       : L.layerGroup();
     const sel = props.selectedEntityId;
     const markers: L.Marker[] = [];
+    const points = new Map<L.Marker, MapPoint>();
     markerEls.current = new Map();
     for (const p of props.points) {
       const color = cats[p.cat]?.color || '#888';
@@ -201,7 +226,9 @@ export default function MapView(props: Props) {
         ...({ catIdx: p.cat, entityId: p.entityId } as object),
       });
       mk.bindTooltip(`<strong>${escapeHtml(p.name)}</strong><br><span>${escapeHtml(cats[p.cat]?.short || '')}</span>`, { direction: 'top', offset: [0, -8], opacity: 0.95 });
-      mk.on('click', () => cb.current.onSelect(p));
+      mk.on('click', (e) => cb.current.onSelect(points.get(nearestMarker(mk, markers, e.originalEvent)) ?? p));
+      mk.on('keydown', (e) => { if (isActivate(e.originalEvent)) cb.current.onSelect(p); });
+      points.set(mk, p);
       markers.push(mk);
       if (!markerEls.current.has(p.entityId)) markerEls.current.set(p.entityId, []);
       markerEls.current.get(p.entityId)!.push(mk);
@@ -209,7 +236,7 @@ export default function MapView(props: Props) {
     if (group instanceof MarkerClusterGroup) {
       group.addLayers(markers);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (group as any).on('clusterclick', (e: { layer: any }) => {
+      const openCluster = (e: { layer: any }) => {
         const c = e.layer;
         const children: L.Marker[] = c.getAllChildMarkers();
         const ids = [...new Set(children.map((mk) => (mk.options as { entityId: number }).entityId))];
@@ -217,7 +244,11 @@ export default function MapView(props: Props) {
         // registros no mesmo endereço (não se separam com zoom): abre em leque
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         if ((group as any)._neverSplits?.(c) || m.getZoom() >= 18) c.spiderfy();
-      });
+      };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (group as any).on('clusterclick', openCluster);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (group as any).on('clusterkeydown', (e: { layer: any; originalEvent: KeyboardEvent }) => { if (isActivate(e.originalEvent)) openCluster(e); });
     }
     else markers.forEach((mk) => group.addLayer(mk));
     m.addLayer(group as unknown as L.Layer);
@@ -287,6 +318,7 @@ export default function MapView(props: Props) {
       const ang = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
       L.marker(mv.to, {
         interactive: false,
+        keyboard: false,
         icon: L.divIcon({ className: 'move-head', html: `<span style="--c:${mv.color};transform:rotate(${ang}deg)"></span>`, iconSize: [14, 14] }),
       }).addTo(g);
     }
@@ -316,6 +348,7 @@ export default function MapView(props: Props) {
       });
       mk.bindTooltip(escapeHtml(s.label), { direction: 'right', offset: [10, 0] });
       mk.on('click', () => cb.current.onTrajectoryClick?.(s.year));
+      mk.on('keydown', (e) => { if (isActivate(e.originalEvent)) cb.current.onTrajectoryClick?.(s.year); });
       mk.addTo(g);
     });
     g.addTo(m);

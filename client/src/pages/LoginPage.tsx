@@ -59,9 +59,11 @@ export default function LoginPage() {
           <label>Senha<input type="password" autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'} minLength={mode === 'cadastro' ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} required />
             {mode === 'cadastro' && <small className="muted">Pelo menos 8 caracteres.</small>}
           </label>
+          {mode === 'entrar' && <Link className="small" to="/recuperar-senha">Esqueci minha senha</Link>}
           {err && <p className="error" role="alert">{err}</p>}
           <button className="pill pill--dark pill--block pill--lg" disabled={busy}>{busy ? 'Aguarde…' : mode === 'entrar' ? 'Entrar' : 'Criar conta'}</button>
         </form>
+        {mode === 'cadastro' && <p className="legal">Usamos seu e-mail só para identificar a conta. Veja a <Link to="/privacidade">Política de privacidade</Link>.</p>}
         <ul className="authcard__perks">
           <li><IconHeart width={16} /> Favorite pessoas, firmas e ruas</li>
           <li><IconPin width={16} /> Filtre o mapa pelos seus favoritos</li>

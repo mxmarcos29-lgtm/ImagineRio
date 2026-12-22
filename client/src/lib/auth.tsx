@@ -15,6 +15,7 @@ interface AuthCtx {
   login: (email: string, password: string) => Promise<User>;
   register: (name: string, email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
+  updateUser: (u: User) => void;
   refreshFavorites: () => void;
 }
 
@@ -75,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user, favorites, navigate, location]);
 
-  const value = useMemo(() => ({ user, ready, favorites, isFavorite, toggleFavorite, login, register, logout, refreshFavorites }),
+  const value = useMemo(() => ({ user, ready, favorites, isFavorite, toggleFavorite, login, register, logout, updateUser: setUser, refreshFavorites }),
     [user, ready, favorites, isFavorite, toggleFavorite, login, register, logout, refreshFavorites]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

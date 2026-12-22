@@ -41,6 +41,7 @@ function HeroMap({ items, active, onPick }: { items: Highlight[]; active: number
       const mk = L.marker([it.lat, it.lng], {
         icon: L.divIcon({ className: `hpin ${i === active ? 'is-active' : ''}`, html: `<span style="--c:${color}">${initials(it.name)}</span>`, iconSize: i === active ? [46, 46] : [38, 38] }),
         title: it.name,
+        keyboard: false, // o mapa é ilustrativo; o cartão e as setas dão acesso ao mesmo conteúdo
       });
       mk.on('click', () => pick.current(i));
       mk.addTo(g);
@@ -56,7 +57,7 @@ function HeroMap({ items, active, onPick }: { items: Highlight[]; active: number
     }
   }, [items, active]);
 
-  return <div ref={el} className="heromap__map" aria-hidden="true" />;
+  return <div ref={el} className="heromap__map" aria-hidden="true" inert />;
 }
 
 export default function LandingPage() {

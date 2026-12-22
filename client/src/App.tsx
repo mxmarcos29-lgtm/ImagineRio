@@ -10,6 +10,8 @@ import DirectoryPage from './pages/DirectoryPage';
 import AboutPage from './pages/AboutPage';
 import LoginPage from './pages/LoginPage';
 import AccountPage from './pages/AccountPage';
+import { ForgotPage, ResetPage } from './pages/PasswordPages';
+import PrivacyPage from './pages/PrivacyPage';
 import NotFound from './pages/NotFound';
 import Spinner from './components/Spinner';
 
@@ -36,6 +38,9 @@ export default function App() {
             <Route path="/pessoas" element={<DirectoryPage />} />
             <Route path="/sobre" element={<AboutPage />} />
             <Route path="/entrar" element={<LoginPage />} />
+            <Route path="/recuperar-senha" element={<ForgotPage />} />
+            <Route path="/nova-senha" element={<ResetPage />} />
+            <Route path="/privacidade" element={<PrivacyPage />} />
             <Route path="/conta" element={<AccountPage />} />
             <Route path="/admin/*" element={<AdminApp />} />
             <Route path="*" element={<NotFound />} />

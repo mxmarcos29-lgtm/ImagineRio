@@ -42,7 +42,7 @@ echo     1. Atualizar (git pull), preparar e abrir o site
 echo     2. So abrir o site (sem atualizar)
 echo     3. Rodar os testes automaticos
 echo     4. Recriar o banco de dados (remove correcoes e contas)
-echo     5. Criar ou trocar senha de administrador
+echo     5. Criar administrador ou recuperar a senha dele
 echo     6. Voltar o banco para uma copia de seguranca
 echo     7. Sair
 echo.

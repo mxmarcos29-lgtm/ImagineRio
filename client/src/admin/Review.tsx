@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import Spinner from '../components/Spinner';
@@ -15,6 +15,7 @@ interface Sugg {
   id: number; type: string; title: string; confidence: number; status: string; resolution: string | null; resolved_by: string | null; resolved_at: string | null;
   payload: Record<string, unknown>;
   a?: EntSum | null; b?: EntSum | null;
+  clues?: { years: number; places: number; apart: number };
   relationship?: { id: number; type: string; start_year: number | null; end_year: number | null; evidence: string; a: EntSum; b: EntSum; labelA: string };
   records?: { id: number; year: number | null; category: string; name: string; address: string; ad: string; reference: string }[];
   street?: { id: string; name: string; current_name: string };
@@ -53,8 +54,22 @@ function EntityBox({ e, shared, title }: { e: EntSum | null | undefined; shared?
   );
 }
 
-function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; selected: boolean; onToggle: () => void; onDone: () => void; streets: { id: string; name: string }[] }) {
-  const { toast, changed } = useAdmin();
+/** Indícios a favor e contra a mesclagem, para decidir sem ler todas as linhas. */
+function Clues({ c }: { c: NonNullable<Sugg['clues']> }) {
+  return (
+    <p className="clues">
+      {c.places > 0 && <span className="tag tag--ok">{c.places} endereço{c.places > 1 ? 's' : ''} em comum</span>}
+      {c.years === 0 && <span className="tag tag--ok">nunca aparecem no mesmo ano</span>}
+      {c.apart > 0 && <span className="tag tag--warn">{c.apart} ano{c.apart > 1 ? 's' : ''} na mesma lista, em ruas diferentes</span>}
+      {c.places === 0 && <span className="tag tag--maybe">nenhum endereço em comum</span>}
+    </p>
+  );
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+function SuggestionCard({ s, selected, active, onFocus, onToggle, onDone, streets }: { s: Sugg; selected: boolean; active: boolean; onFocus: () => void; onToggle: () => void; onDone: (undo: number[], msg: string) => Promise<void>; streets: { id: string; name: string }[] }) {
+  const { toast } = useAdmin();
   const [busy, setBusy] = useState(false);
   const p = s.payload as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   const [keep, setKeep] = useState<number>((p.a ?? p.keep) as number);
@@ -70,10 +85,8 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
   const act = async (action: 'approve' | 'reject', body: Record<string, unknown> = {}) => {
     setBusy(true);
     try {
-      await api(`/admin/suggestions/${s.id}/${action}`, { method: 'POST', json: body });
-      toast(action === 'approve' ? 'Sugestão aplicada.' : 'Sugestão rejeitada.');
-      changed();
-      onDone();
+      const res = await api<{ undo: number[] }>(`/admin/suggestions/${s.id}/${action}`, { method: 'POST', json: body });
+      await onDone(res.undo, action === 'approve' ? 'Sugestão aplicada.' : 'Sugestão rejeitada.');
     } catch (e) {
       toast((e as Error).message, 'error');
     } finally {
@@ -89,6 +102,7 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
     body = (
       <>
         <p className="muted">Motivo: {String(p.reason)}{p.shared ? <> · endereço em comum: <strong>{String(p.shared).replace(/^[a-z-]+, /, (m) => m)}</strong></> : null}</p>
+        {s.clues && <Clues c={s.clues} />}
         <div className="compare">
           <EntityBox e={s.a} shared={p.shared as string} title="A" />
           <EntityBox e={s.b} shared={p.shared as string} title="B" />
@@ -99,12 +113,12 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
       <div className="sugg__form">
         <fieldset className="inline">
           <legend>Manter o nome de</legend>
-          <label className="radio"><input type="radio" checked={keep === p.a} onChange={() => setKeep(p.a)} /> A</label>
-          <label className="radio"><input type="radio" checked={keep === p.b} onChange={() => setKeep(p.b)} /> B</label>
+          <label className="radio"><input type="radio" data-key="1" checked={keep === p.a} onChange={() => setKeep(p.a)} /> A</label>
+          <label className="radio"><input type="radio" data-key="2" checked={keep === p.b} onChange={() => setKeep(p.b)} /> B</label>
         </fieldset>
         <input className="grow" placeholder={`Nome final (padrão: ${kept?.name ?? ''})`} value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="btn btn--primary" disabled={busy} onClick={() => act('approve', { keep, name: name || undefined })}><IconCheck width={16} /> Mesclar</button>
-        <button className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> São diferentes</button>
+        <button data-key="a" className="btn btn--primary" disabled={busy} onClick={() => act('approve', { keep, name: name || undefined })}><IconCheck width={16} /> Mesclar</button>
+        <button data-key="r" className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> São diferentes</button>
       </div>
     );
   } else if (s.type === 'vinculo' && s.relationship) {
@@ -124,8 +138,8 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
         <label>Tipo <select value={relType} onChange={(e) => setRelType(e.target.value)}>{Object.entries(REL_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label>Início <input type="number" className="year-input" value={start} onChange={(e) => setStart(e.target.value)} /></label>
         <label>Fim <input type="number" className="year-input" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
-        <button className="btn btn--primary" disabled={busy} onClick={() => act('approve', { relType, startYear: start ? Number(start) : null, endYear: end ? Number(end) : null })}><IconCheck width={16} /> Confirmar vínculo</button>
-        <button className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> Não há vínculo</button>
+        <button data-key="a" className="btn btn--primary" disabled={busy} onClick={() => act('approve', { relType, startYear: start ? Number(start) : null, endYear: end ? Number(end) : null })}><IconCheck width={16} /> Confirmar vínculo</button>
+        <button data-key="r" className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> Não há vínculo</button>
       </div>
     );
   } else if (s.type === 'ano') {
@@ -138,8 +152,8 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
     actions = pending && (
       <div className="sugg__form">
         <label>Novo ano <input type="number" className="year-input" value={value} onChange={(e) => setValue(e.target.value)} /></label>
-        <button className="btn btn--primary" disabled={busy} onClick={() => act('approve', { value })}><IconCheck width={16} /> Corrigir {(s.records || []).length > 1 ? `os ${(p.records as number[]).length} registros` : 'o registro'}</button>
-        <button className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> Manter como está</button>
+        <button data-key="a" className="btn btn--primary" disabled={busy} onClick={() => act('approve', { value })}><IconCheck width={16} /> Corrigir {(s.records || []).length > 1 ? `os ${(p.records as number[]).length} registros` : 'o registro'}</button>
+        <button data-key="r" className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> Manter como está</button>
       </div>
     );
   } else if (s.type === 'repetido') {
@@ -157,8 +171,8 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
     );
     actions = pending && (
       <div className="sugg__form">
-        <button className="btn btn--primary" disabled={busy} onClick={() => act('approve', copied ? {} : { keep })}><IconCheck width={16} /> {copied ? 'Ocultar estas cópias' : 'Ocultar as repetidas'}</button>
-        <button className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> São registros distintos</button>
+        <button data-key="a" className="btn btn--primary" disabled={busy} onClick={() => act('approve', copied ? {} : { keep })}><IconCheck width={16} /> {copied ? 'Ocultar estas cópias' : 'Ocultar as repetidas'}</button>
+        <button data-key="r" className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> São registros distintos</button>
       </div>
     );
   } else if (s.type === 'logradouro') {
@@ -171,8 +185,8 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
     actions = pending && (
       <div className="sugg__form">
         <label>Logradouro <select value={streetId} onChange={(e) => setStreetId(e.target.value)}>{streets.map((st) => <option key={st.id} value={st.id}>{st.name}</option>)}</select></label>
-        <button className="btn btn--primary" disabled={busy} onClick={() => act('approve', { streetId })}><IconCheck width={16} /> Confirmar associação</button>
-        <button className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> Não é esta rua</button>
+        <button data-key="a" className="btn btn--primary" disabled={busy} onClick={() => act('approve', { streetId })}><IconCheck width={16} /> Confirmar associação</button>
+        <button data-key="r" className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> Não é esta rua</button>
       </div>
     );
   } else if (s.type === 'relato') {
@@ -186,16 +200,16 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
     actions = pending && (
       <div className="sugg__form">
         <input className="grow" placeholder="Nota (opcional): o que foi feito" value={note} onChange={(e) => setNote(e.target.value)} />
-        <button className="btn btn--primary" disabled={busy} onClick={() => act('approve', { note })}><IconCheck width={16} /> Marcar como resolvido</button>
-        <button className="btn" disabled={busy} onClick={() => act('reject', { note })}><IconX width={16} /> Descartar</button>
+        <button data-key="a" className="btn btn--primary" disabled={busy} onClick={() => act('approve', { note })}><IconCheck width={16} /> Marcar como resolvido</button>
+        <button data-key="r" className="btn" disabled={busy} onClick={() => act('reject', { note })}><IconX width={16} /> Descartar</button>
       </div>
     );
   }
 
   return (
-    <article className={`card sugg ${busy ? 'is-busy' : ''}`}>
+    <article className={`card sugg ${busy ? 'is-busy' : ''} ${active ? 'is-active' : ''}`} data-active={active || undefined} tabIndex={-1} aria-label={s.title} onFocusCapture={onFocus} onMouseDown={onFocus}>
       <header className="sugg__head">
-        {pending && s.type !== 'relato' && <input type="checkbox" aria-label="Selecionar" checked={selected} onChange={onToggle} />}
+        {pending && s.type !== 'relato' && <input type="checkbox" data-key="x" aria-label="Selecionar" checked={selected} onChange={onToggle} />}
         <h3>{s.title}</h3>
         <Conf v={s.confidence} />
       </header>
@@ -210,33 +224,114 @@ export default function Review() {
   const type = params.get('tipo') || 'duplicata';
   const status = params.get('status') || 'pendente';
   const page = Number(params.get('pagina')) || 1;
+  const conf = params.get('confianca') || '';
+  const limit = params.get('por') === '50' ? 50 : 15;
   const [q, setQ] = useState('');
   const [data, setData] = useState<{ total: number; counts: Record<string, number>; items: Sugg[] } | null>(null);
   const [sel, setSel] = useState<Set<number>>(new Set());
   const [streets, setStreets] = useState<{ id: string; name: string }[]>([]);
   const { toast, changed } = useAdmin();
-  const limit = 15;
+  const [cur, setCur] = useState(0);
+  const [keys, setKeys] = useState(() => { try { return localStorage.getItem('ha_atalhos') !== '0'; } catch { return true; } });
+  const listRef = useRef<HTMLDivElement>(null);
+  const follow = useRef(false); // levar o foco ao cartão atual depois de atualizar a lista
+  const undoing = useRef(false);
 
-  const load = useCallback(() => {
-    api<{ total: number; counts: Record<string, number>; items: Sugg[] }>(`/admin/suggestions?type=${type}&status=${status}&page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`)
-      .then((d) => { setData(d); setSel(new Set()); });
-  }, [type, status, page, q]);
-  useEffect(() => { load(); }, [load]);
-  useEffect(() => { if (type === 'logradouro' && !streets.length) api<{ id: string; name: string }[]>('/admin/streets').then(setStreets); }, [type, streets.length]);
+  const set = useCallback((ch: Record<string, string>) => {
+    setParams((prev) => {
+      const n = new URLSearchParams(prev);
+      for (const [k, v] of Object.entries(ch)) { if (v) n.set(k, v); else n.delete(k); }
+      return n;
+    });
+  }, [setParams]);
 
-  const set = (ch: Record<string, string>) => {
-    const n = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(ch)) { if (v) n.set(k, v); else n.delete(k); }
-    setParams(n);
+  const seq = useRef(0);
+  const load = useCallback(async () => {
+    const mine = ++seq.current;
+    try {
+      const d = await api<{ total: number; counts: Record<string, number>; items: Sugg[] }>(`/admin/suggestions?type=${type}&status=${status}&page=${page}&limit=${limit}&conf=${conf}&q=${encodeURIComponent(q)}`);
+      if (mine !== seq.current) return; // chegou uma resposta mais nova antes
+      if (!d.items.length && page > 1) return set({ pagina: String(Math.max(1, Math.ceil(d.total / limit))) });
+      setData(d);
+      setSel(new Set());
+      setCur((c) => Math.min(c, Math.max(0, d.items.length - 1)));
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    }
+  }, [type, status, page, q, conf, limit, set, toast]);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { setCur(0); }, [type, status, page, q, conf, limit]);
+
+  // ---- desfazer a última decisão (ou o último lote)
+  const last = useRef<number[]>([]);
+  const undoLast = useCallback(async () => {
+    if (undoing.current || !last.current.length) return;
+    undoing.current = true;
+    const ids = last.current;
+    last.current = [];
+    try {
+      const r = await api<{ ok: number; error: string | null }>('/admin/audit/undo', { method: 'POST', json: { ids } });
+      if (r.error) toast(`${plural(r.ok, 'decisão desfeita', 'decisões desfeitas')}. ${r.error}`, 'error');
+      else toast(r.ok > 1 ? `${r.ok} decisões desfeitas.` : 'Decisão desfeita.');
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      changed();
+      await load();
+      undoing.current = false;
+    }
+  }, [changed, load, toast]);
+  // o aviso na tela chama sempre a versão atual
+  const undoRef = useRef(undoLast);
+  undoRef.current = undoLast;
+
+  const done = async (undo: number[], msg: string, kind: 'ok' | 'error' = 'ok') => {
+    last.current = undo;
+    follow.current = true;
+    toast(msg, kind, undo.length ? () => void undoRef.current() : undefined);
+    changed();
+    await load();
   };
+
+  // ---- teclado
+  useEffect(() => {
+    if (!keys || status !== 'pendente') return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (t.closest('select, textarea, [contenteditable], dialog, input:not([type=checkbox]):not([type=radio])')) return;
+      const k = e.key.toLowerCase();
+      const n = data?.items.length ?? 0;
+      if (k === 'j' || k === 'k') {
+        follow.current = true;
+        setCur((c) => Math.max(0, Math.min(n - 1, c + (k === 'j' ? 1 : -1))));
+      } else if (k === 'z') void undoRef.current();
+      else if (['a', 'r', 'x', '1', '2'].includes(k)) listRef.current?.querySelector<HTMLElement>(`[data-active] [data-key="${k}"]`)?.click();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [keys, status, data]);
+  useEffect(() => {
+    if (!follow.current) return;
+    follow.current = false;
+    const el = listRef.current?.querySelector<HTMLElement>('[data-active]');
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ block: 'start' });
+  }, [cur, data]);
+
+  useEffect(() => { if (type === 'logradouro' && !streets.length) api<{ id: string; name: string }[]>('/admin/streets').then(setStreets); }, [type, streets.length]);
 
   const bulk = async (action: 'approve' | 'reject') => {
     if (!sel.size) return;
     if (!confirm(`${action === 'approve' ? 'Aprovar' : 'Rejeitar'} ${sel.size} sugestão(ões)?${type === 'duplicata' && action === 'approve' ? '\nNas mesclagens, será mantido o nome do perfil A.' : ''}`)) return;
-    const r = await api<{ ok: number; errors: string[] }>('/admin/suggestions/bulk', { method: 'POST', json: { ids: [...sel], action } });
-    toast(`${r.ok} sugestão(ões) processada(s).${r.errors.length ? ` ${r.errors.length} com erro.` : ''}`, r.errors.length ? 'error' : 'ok');
-    changed();
-    load();
+    try {
+      const r = await api<{ ok: number; errors: string[]; undo: number[] }>('/admin/suggestions/bulk', { method: 'POST', json: { ids: [...sel], action } });
+      await done(r.undo, `${plural(r.ok, 'sugestão processada', 'sugestões processadas')}.${r.errors.length ? ` ${r.errors.length} com erro: ${r.errors[0]}` : ''}`, r.errors.length ? 'error' : 'ok');
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    }
   };
 
   const pages = data ? Math.max(1, Math.ceil(data.total / limit)) : 1;
@@ -246,7 +341,7 @@ export default function Review() {
       <h1>Revisão</h1>
       <div className="seg" role="tablist" aria-label="Tipo de sugestão">
         {Object.entries(TYPE_INFO).map(([k, v]) => (
-          <button key={k} role="tab" aria-selected={type === k} className={`seg__btn ${type === k ? 'is-active' : ''}`} onClick={() => set({ tipo: k, pagina: '' })}>
+          <button key={k} role="tab" aria-selected={type === k} className={`seg__btn ${type === k ? 'is-active' : ''}`} onClick={() => set({ tipo: k, pagina: '', confianca: '' })}>
             {v.label} <span className="badge badge--soft">{data?.counts[k] ?? 0}</span>
           </button>
         ))}
@@ -258,21 +353,40 @@ export default function Review() {
           <option value="aprovada">Aprovadas</option>
           <option value="rejeitada">Rejeitadas</option>
         </select>
-        <input type="search" placeholder="Filtrar pelo título…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filtrar" />
+        {type !== 'relato' && (
+          <select value={conf} onChange={(e) => set({ confianca: e.target.value, pagina: '' })} aria-label="Confiança">
+            <option value="">Qualquer confiança</option>
+            <option value="alta">Confiança alta (80% ou mais)</option>
+            <option value="media">Confiança média (60 a 79%)</option>
+            <option value="baixa">Confiança baixa (menos de 60%)</option>
+          </select>
+        )}
+        <select value={String(limit)} onChange={(e) => set({ por: e.target.value === '50' ? '50' : '', pagina: '' })} aria-label="Itens por página">
+          <option value="15">15 por página</option>
+          <option value="50">50 por página</option>
+        </select>
+        <input type="search" placeholder="Filtrar pelo título…" value={q} onChange={(e) => { setQ(e.target.value); if (page > 1) set({ pagina: '' }); }} aria-label="Filtrar" />
         {status === 'pendente' && type !== 'relato' && data && data.items.length > 0 && (
-          <>
+          <div className="bulkbar">
             <label className="radio"><input type="checkbox" checked={sel.size === data.items.length} onChange={(e) => setSel(e.target.checked ? new Set(data.items.map((i) => i.id)) : new Set())} /> Selecionar página</label>
             <button className="btn btn--small" disabled={!sel.size} onClick={() => bulk('approve')}>Aprovar selecionadas ({sel.size})</button>
             <button className="btn btn--small" disabled={!sel.size} onClick={() => bulk('reject')}>Rejeitar selecionadas</button>
-          </>
+          </div>
         )}
       </div>
+      {status === 'pendente' && (
+        <div className="keys">
+          <label className="radio"><input type="checkbox" checked={keys} onChange={(e) => { setKeys(e.target.checked); try { localStorage.setItem('ha_atalhos', e.target.checked ? '1' : '0'); } catch { /* sem armazenamento */ } }} /> Atalhos de teclado</label>
+          {keys && <span className="keys__list"><kbd>J</kbd> próxima <kbd>K</kbd> anterior <kbd>A</kbd> aprovar <kbd>R</kbd> rejeitar {type === 'duplicata' && <><kbd>1</kbd>/<kbd>2</kbd> nome de A ou B </>}<kbd>X</kbd> selecionar <kbd>Z</kbd> desfazer</span>}
+          {data && <span className="muted">{plural(data.total, 'pendente', 'pendentes')}{conf || q ? ' com estes filtros' : ''}</span>}
+        </div>
+      )}
       {!data ? <Spinner /> : data.items.length === 0 ? <p className="empty">Nada por aqui. 🎉</p> : (
-        <div className="sugg-list">
-          {data.items.map((s) => (
-            <SuggestionCard key={s.id} s={s} streets={streets} selected={sel.has(s.id)}
+        <div className="sugg-list" ref={listRef}>
+          {data.items.map((s, i) => (
+            <SuggestionCard key={s.id} s={s} streets={streets} selected={sel.has(s.id)} active={i === cur && status === 'pendente'} onFocus={() => setCur(i)}
               onToggle={() => setSel((prev) => { const n = new Set(prev); if (n.has(s.id)) n.delete(s.id); else n.add(s.id); return n; })}
-              onDone={load} />
+              onDone={done} />
           ))}
         </div>
       )}
