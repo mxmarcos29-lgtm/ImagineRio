@@ -439,8 +439,8 @@ export default function MapPage() {
   }
 
   const chips = [
-    ...data.meta.groups.map((g) => ({ key: g.key, label: g.label, on: groupActive(g.key), act: () => onlyGroup(g.key), icon: null as React.ReactNode })),
     ...HISTORICAL_LAYERS.map((h) => ({ key: `h${h.id}`, label: `Mapa de ${h.year}`, on: histLayer === h.id, act: () => update({ antigo: histLayer === h.id ? null : h.id }), icon: <IconLayers width={14} /> })),
+    ...data.meta.groups.map((g) => ({ key: g.key, label: g.label, on: groupActive(g.key), act: () => onlyGroup(g.key), icon: null as React.ReactNode })),
     { key: 'mov', label: 'Mudaram de endereço', on: toggles.onlyMovers, act: () => setToggle('onlyMovers', !toggles.onlyMovers), icon: <IconMove width={14} /> },
     { key: 'prof', label: 'Mudaram de ofício', on: toggles.onlyProfession, act: () => setToggle('onlyProfession', !toggles.onlyProfession), icon: <IconSwap width={14} /> },
     ...(user ? [{ key: 'fav', label: 'Favoritos', on: toggles.onlyFavorites, act: () => setToggle('onlyFavorites', !toggles.onlyFavorites), icon: <IconHeart width={14} /> }] : []),

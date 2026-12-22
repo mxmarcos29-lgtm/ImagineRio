@@ -86,9 +86,13 @@ rem --- 2. Iniciar ------------------------------------------------------------
 if not exist "node_modules" (
   call :preparar
   if errorlevel 1 goto menu
-) else if not exist "dist\index.html" (
-  call :preparar
-  if errorlevel 1 goto menu
+) else (
+  rem gera o site sempre: os arquivos podem ter mudado com um git pull manual
+  call npm run build
+  if errorlevel 1 (
+    call :preparar
+    if errorlevel 1 goto menu
+  )
 )
 goto abrir
 
