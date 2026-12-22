@@ -27,7 +27,7 @@ function HeroMap({ items, active, onPick }: { items: Highlight[]; active: number
     L.tileLayer(GRAY_TILES, { subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(m);
     m.attributionControl.setPrefix(false);
     map.current = m;
-    return () => { m.remove(); map.current = null; };
+    return () => { m.stop(); m.remove(); map.current = null; };
   }, []);
 
   useEffect(() => {

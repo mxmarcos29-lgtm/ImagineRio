@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Spinner from '../components/Spinner';
 import MiniMap from '../components/MiniMap';
 import ReportDialog from '../components/ReportDialog';
@@ -27,6 +27,7 @@ const REL_TYPE: Record<string, string> = {
 
 export default function ProfilePage() {
   const { id = '' } = useParams();
+  const nav = useNavigate();
   const [p, setP] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
@@ -37,9 +38,12 @@ export default function ProfilePage() {
     setP(null);
     setError(null);
     setActive(null);
-    getProfile(id).then((x) => { setP(x); document.title = `${x.entity.name} · Histórias Atlânticas`; }).catch((e) => setError(e.message));
+    getProfile(id).then((x) => {
+      // perfil mesclado: troca o endereço antigo pelo atual
+      if (id !== x.entity.slug) { nav(`/perfil/${x.entity.slug}`, { replace: true }); return; }
+      setP(x); document.title = `${x.entity.name} · Histórias Atlânticas`; }).catch((e) => setError(e.message));
     return () => { document.title = 'Histórias Atlânticas'; };
-  }, [id]);
+  }, [id, nav]);
 
   const color = p?.categories[0]?.color;
   const recordsByYear = useMemo(() => {

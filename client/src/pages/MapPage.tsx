@@ -101,9 +101,14 @@ export default function MapPage() {
     setProfileError(null);
     if (!selectedId) return;
     let alive = true;
-    getProfile(selectedId).then((p) => alive && setProfile(p)).catch((e) => alive && setProfileError(e.message));
+    getProfile(selectedId).then((p) => {
+      if (!alive) return;
+      // perfil mesclado: segue para o que ficou no lugar dele
+      if (p.entity.id !== selectedId) update({ e: String(p.entity.id) });
+      else setProfile(p);
+    }).catch((e) => alive && setProfileError(e.message));
     return () => { alive = false; };
-  }, [selectedId]);
+  }, [selectedId, update]);
 
   useEffect(() => {
     setPlace(null);

@@ -29,6 +29,8 @@ if errorlevel 1 (
   exit /b 1
 )
 
+if "%~1"=="--atualizado" goto preparado
+
 :menu
 cls
 echo.
@@ -39,9 +41,10 @@ echo.
 echo     1. Atualizar (git pull), preparar e abrir o site
 echo     2. So abrir o site (sem atualizar)
 echo     3. Rodar os testes automaticos
-echo     4. Recriar o banco de dados (APAGA correcoes e contas)
+echo     4. Recriar o banco de dados (remove correcoes e contas)
 echo     5. Criar ou trocar senha de administrador
-echo     6. Sair
+echo     6. Voltar o banco para uma copia de seguranca
+echo     7. Sair
 echo.
 set "OPCAO="
 set /p OPCAO="   Escolha uma opcao e aperte Enter: "
@@ -51,7 +54,8 @@ if "%OPCAO%"=="2" goto iniciar
 if "%OPCAO%"=="3" goto testes
 if "%OPCAO%"=="4" goto recriar
 if "%OPCAO%"=="5" goto admin
-if "%OPCAO%"=="6" exit /b 0
+if "%OPCAO%"=="6" goto restaurar
+if "%OPCAO%"=="7" exit /b 0
 goto menu
 
 rem --- 1. Atualizar ----------------------------------------------------------
@@ -69,7 +73,10 @@ if errorlevel 1 (
     echo  Vou continuar com a versao que ja esta no computador.
     pause
   )
+  rem o git pull pode ter trocado este arquivo: recomeca pela versao nova
+  "%~f0" --atualizado
 )
+:preparado
 call :preparar
 if errorlevel 1 goto menu
 goto abrir
@@ -112,7 +119,7 @@ rem --- Sobe o servidor em outra janela e abre o navegador -------------------
 echo.
 echo  ^> Iniciando o servidor em outra janela...
 echo    (para desligar o site, feche a janela "Historias Atlanticas - servidor")
-start "Historias Atlanticas - servidor" cmd /k "node --disable-warning=ExperimentalWarning server/index.js"
+start "Historias Atlanticas - servidor" cmd /k "node --disable-warning=ExperimentalWarning server/index.js --teste"
 echo  ^> Aguardando o servidor ficar pronto...
 set /a TENTATIVAS=0
 :espera
@@ -133,7 +140,7 @@ goto espera
 start "" http://localhost:3000
 echo.
 echo  Site aberto em http://localhost:3000
-echo  Administracao: http://localhost:3000/admin  (usuario admin / senha admin em testes)
+echo  Administracao: http://localhost:3000/admin  (usuario admin / senha admin, se voce nao trocou)
 echo.
 pause
 goto menu
@@ -153,9 +160,9 @@ goto menu
 rem --- 4. Recriar banco ------------------------------------------------------
 :recriar
 echo.
-echo  ATENCAO: isto apaga o banco de dados e todas as correcoes feitas na
-echo  administracao, alem das contas e favoritos dos usuarios.
-echo  Ele sera recriado a partir da planilha original na proxima vez que o site abrir.
+echo  ATENCAO: o banco volta a ser o da planilha original, sem as correcoes
+echo  da administracao nem as contas e favoritos dos usuarios.
+echo  Uma copia de seguranca do banco atual e feita antes.
 echo  Feche antes a janela do servidor, se estiver aberta.
 echo.
 set "CONF="
@@ -165,10 +172,23 @@ if not "%CONF%"=="APAGAR" (
   pause
   goto menu
 )
-if exist "data\historias-atlanticas.db" del /q "data\historias-atlanticas.db"
-if exist "data\historias-atlanticas.db-wal" del /q "data\historias-atlanticas.db-wal"
-if exist "data\historias-atlanticas.db-shm" del /q "data\historias-atlanticas.db-shm"
-echo  Banco apagado. Use a opcao 2 para abrir o site e recria-lo.
+call npm run db:init -- --force
+echo.
+pause
+goto menu
+
+rem --- 6. Restaurar copia ----------------------------------------------------
+:restaurar
+echo.
+echo  Feche antes a janela do servidor, se estiver aberta.
+echo.
+call npm run --silent db:restore
+echo.
+set "COPIA="
+set /p COPIA="  Copie aqui o nome da copia (ou so Enter para cancelar): "
+if "%COPIA%"=="" goto menu
+call npm run --silent db:restore -- "%COPIA%"
+echo.
 pause
 goto menu
 

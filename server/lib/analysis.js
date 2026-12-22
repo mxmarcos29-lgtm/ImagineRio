@@ -464,11 +464,14 @@ export function analyze(db) {
         confidence = CASE WHEN relationships.status = 'sugerida' THEN excluded.confidence ELSE relationships.confidence END,
         evidence = CASE WHEN relationships.status = 'sugerida' THEN excluded.evidence ELSE relationships.evidence END`);
     const relKeys = new Set();
+    // pares que a equipe recusou ou cujo tipo foi corrigido: não sugerir de novo
+    const pair = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+    const decided = new Set(db.prepare("SELECT a_id, b_id FROM relationships WHERE status = 'rejeitada' OR origin = 'editado'").all().map((r) => pair(r.a_id, r.b_id)));
     const getRel = db.prepare('SELECT id, status FROM relationships WHERE key = ?');
     const TYPE_LABEL = { socio: 'sociedade', sucessao: 'sucessão', reorganizacao: 'reorganização de firma', responsavel: 'responsável' };
     for (const r of findRelationships(ents)) {
       const key = `${r.type}:${r.a.id}:${r.b.id}`;
-      if (relKeys.has(key)) continue;
+      if (relKeys.has(key) || decided.has(pair(r.a.id, r.b.id))) continue;
       relKeys.add(key);
       insR.run(key, r.a.id, r.b.id, r.type, r.start ?? null, r.end ?? null, r.conf, r.evidence, now(), now());
       const rel = getRel.get(key);
@@ -498,7 +501,23 @@ export function analyze(db) {
 // ---------------------------------------------------------------------------
 export function mergeEntities(db, keepId, dropId) {
   if (keepId === dropId) return;
+  const dropped = db.prepare('SELECT slug FROM entities WHERE id = ?').get(dropId);
   db.prepare('UPDATE records SET entity_id = ? WHERE entity_id = ?').run(keepId, dropId);
+  // favoritos dos visitantes acompanham o perfil; se já tinham os dois, junta as anotações
+  for (const f of db.prepare("SELECT user_id, note FROM favorites WHERE kind = 'entity' AND target = ?").all(String(dropId))) {
+    const kept = db.prepare("SELECT note FROM favorites WHERE user_id = ? AND kind = 'entity' AND target = ?").get(f.user_id, String(keepId));
+    if (!kept) {
+      db.prepare("UPDATE favorites SET target = ? WHERE user_id = ? AND kind = 'entity' AND target = ?").run(String(keepId), f.user_id, String(dropId));
+      continue;
+    }
+    if (f.note && f.note !== kept.note) {
+      db.prepare("UPDATE favorites SET note = ? WHERE user_id = ? AND kind = 'entity' AND target = ?").run([kept.note, f.note].filter(Boolean).join('\n'), f.user_id, String(keepId));
+    }
+    db.prepare("DELETE FROM favorites WHERE user_id = ? AND kind = 'entity' AND target = ?").run(f.user_id, String(dropId));
+  }
+  // links antigos (inclusive de mesclagens anteriores) passam a apontar para o perfil mantido
+  db.prepare('UPDATE entity_redirects SET new_id = ? WHERE new_id = ?').run(keepId, dropId);
+  db.prepare('INSERT OR REPLACE INTO entity_redirects(old_id, old_slug, new_id) VALUES(?,?,?)').run(dropId, dropped?.slug ?? null, keepId);
   for (const r of db.prepare('SELECT * FROM relationships WHERE a_id = ? OR b_id = ?').all(dropId, dropId)) {
     const a = r.a_id === dropId ? keepId : r.a_id;
     const b = r.b_id === dropId ? keepId : r.b_id;
@@ -519,6 +538,18 @@ export function mergeEntities(db, keepId, dropId) {
   }
   db.prepare('DELETE FROM entities WHERE id = ?').run(dropId);
   db.prepare('UPDATE entities SET updated_at = ? WHERE id = ?').run(now(), keepId);
+}
+
+/** Cria um perfil sem reaproveitar id ou endereço de um perfil já mesclado. */
+export function createEntity(db, name, category) {
+  let slug = slugify(name) || 'registro';
+  const taken = db.prepare('SELECT 1 FROM entities WHERE slug = ? UNION SELECT 1 FROM entity_redirects WHERE old_slug = ?');
+  const base = slug;
+  for (let i = 2; taken.get(slug, slug); i++) slug = `${base}-${i}`;
+  const { id } = db.prepare('SELECT MAX(IFNULL((SELECT MAX(id) FROM entities), 0), IFNULL((SELECT MAX(old_id) FROM entity_redirects), 0)) + 1 id').get();
+  db.prepare('INSERT INTO entities(id, slug, name, kind, name_key, created_at, updated_at) VALUES(?,?,?,?,?,?,?)')
+    .run(id, slug, name, detectKind(name, category), nameKey(name), now(), now());
+  return id;
 }
 
 export function refreshEntityName(db, id) {

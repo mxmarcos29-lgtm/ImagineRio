@@ -21,7 +21,7 @@ export default function MiniMap({ periods, color = '#1f3a4a', active, onSelect }
     map.current = m;
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(el.current);
-    return () => { ro.disconnect(); m.remove(); map.current = null; };
+    return () => { ro.disconnect(); m.stop(); m.remove(); map.current = null; };
   }, []);
 
   useEffect(() => {

@@ -26,7 +26,7 @@ function PlaceMap({ d }: { d: PlaceDetail }) {
     else if (g.length > 1) m.fitBounds(g, { padding: [30, 30], maxZoom: 17 });
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(el.current);
-    return () => { ro.disconnect(); m.remove(); };
+    return () => { ro.disconnect(); m.stop(); m.remove(); };
   }, [d]);
   return <div ref={el} className="minimap" />;
 }

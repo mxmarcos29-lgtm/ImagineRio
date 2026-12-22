@@ -197,7 +197,13 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
   const e = /^\d+$/.test(String(idOrSlug))
     ? db.prepare('SELECT * FROM entities WHERE id = ?').get(Number(idOrSlug))
     : db.prepare('SELECT * FROM entities WHERE slug = ?').get(String(idOrSlug));
-  if (!e) return null;
+  if (!e) {
+    // perfil mesclado: segue para o que ficou no lugar dele
+    const to = /^\d+$/.test(String(idOrSlug))
+      ? db.prepare('SELECT new_id FROM entity_redirects WHERE old_id = ?').get(Number(idOrSlug))
+      : db.prepare('SELECT new_id FROM entity_redirects WHERE old_slug = ?').get(String(idOrSlug));
+    return to ? buildProfile(db, to.new_id, { admin }) : null;
+  }
   const { cov } = getCache(db);
   const recs = db.prepare(`SELECT id, category, year, name, address, ad, reference, notes, orig_name, orig_address, orig_year, hidden
     FROM records WHERE entity_id = ? ${admin ? '' : 'AND hidden = 0'} ORDER BY year, category, id`).all(e.id);

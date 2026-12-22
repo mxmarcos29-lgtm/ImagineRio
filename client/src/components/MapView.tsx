@@ -98,11 +98,12 @@ export default function MapView(props: Props) {
     m.on('moveend', () => cb.current.onBoundsChange?.(m.getBounds()));
     map.current = m;
     cb.current.onReady?.(m);
-    setTimeout(() => cb.current.onBoundsChange?.(m.getBounds()), 0);
+    setTimeout(() => { if (map.current === m) cb.current.onBoundsChange?.(m.getBounds()); }, 0);
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(el.current);
     return () => {
       ro.disconnect();
+      m.stop(); // interrompe animações em curso antes de destruir o mapa
       m.remove();
       map.current = null;
       layers.current = {};

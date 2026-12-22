@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
-import { ensureAdmin } from './lib/auth.js';
+import { ensureAdmin, TEST_MODE } from './lib/auth.js';
+import { scheduleBackups } from './lib/backup.js';
 import { initializeDatabase } from './lib/init.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
@@ -21,9 +22,12 @@ if (db.prepare('SELECT COUNT(*) n FROM records').get().n === 0) {
   initializeDatabase(db);
 }
 ensureAdmin();
+scheduleBackups();
 
 const app = express();
-app.set('trust proxy', 1);
+// Só confiar no endereço informado por um proxy quando houver um de fato
+// (ex.: TRUST_PROXY=1 no Render/Railway); senão o limite de tentativas seria burlável.
+app.set('trust proxy', Number(process.env.TRUST_PROXY) || false);
 app.disable('x-powered-by');
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
@@ -46,8 +50,9 @@ if (fs.existsSync(DIST)) {
 }
 
 app.use((err, req, res, _next) => {
+  if (err.status >= 400 && err.status < 500) return res.status(err.status).json({ error: 'Requisição inválida.' });
   console.error(err);
   res.status(500).json({ error: 'Erro interno no servidor.' });
 });
 
-app.listen(PORT, () => console.info(`Histórias Atlânticas rodando em http://localhost:${PORT}`));
+app.listen(PORT, TEST_MODE ? '127.0.0.1' : process.env.HOST || undefined, () => console.info(`Histórias Atlânticas rodando em http://localhost:${PORT}`));

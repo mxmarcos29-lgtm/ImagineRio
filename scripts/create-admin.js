@@ -10,6 +10,8 @@ if (!user || !pass || pass.length < 8) {
 }
 openDb();
 createUser(user, pass);
+// encerra sessões abertas com a senha antiga
+openDb().prepare('DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = ?)').run(user);
 if (user !== 'admin') {
   // remove o usuário de desenvolvimento padrão, se existir
   openDb().prepare("DELETE FROM users WHERE username = 'admin' AND ? != 'admin'").run(user);

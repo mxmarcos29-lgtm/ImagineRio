@@ -27,11 +27,14 @@ router.post('/auth/register', (req, res) => {
 });
 
 router.post('/auth/login', (req, res) => {
-  if (!rateAllowed(req.ip)) return res.status(429).json({ error: 'Muitas tentativas. Aguarde alguns minutos.' });
   const { username, email, password } = req.body || {};
+  // limite por endereço e, para quem troca de endereço, também por conta
+  const account = String(email || username || '').trim().toLowerCase().slice(0, 200);
+  if (!rateAllowed(req.ip) || !rateAllowed(account, 'account', 30)) return res.status(429).json({ error: 'Muitas tentativas. Aguarde alguns minutos.' });
   const u = login(res, req, String(email || username || ''), String(password || ''));
   if (!u) {
     rateHit(req.ip);
+    rateHit(account, 'account');
     return res.status(401).json({ error: 'E-mail/usuário ou senha incorretos.' });
   }
   res.json({ user: u });

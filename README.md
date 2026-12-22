@@ -54,13 +54,19 @@ Para desenvolver com recarregamento automático: `npm run dev` (site em <http://
 ### Acesso administrativo
 
 Visitantes criam conta em `/entrar`. A área administrativa (`/admin`) é exclusiva de contas com papel
-de administrador. Em desenvolvimento é criado o usuário `admin` / senha `admin`. **Troque antes de publicar:**
+de administrador. 
+- **Testes no seu computador** (`testar.bat` ou `npm run dev`): usuário `admin`, senha `admin`. Nesse modo
+  (`--teste`) o site só aceita acesso do próprio computador.
+- **`npm start`**: a senha `admin` nunca vale. Na primeira execução é criada uma senha aleatória, mostrada
+  uma única vez na janela do servidor.
+
+Para criar um administrador ou trocar a senha:
 
 ```bash
 npm run admin:create -- seu_usuario uma-senha-forte
 ```
 
-Em produção (`NODE_ENV=production`) nenhum usuário padrão é criado: defina `ADMIN_PASSWORD`
+Com `NODE_ENV=production` nenhuma senha é mostrada: defina `ADMIN_PASSWORD` (8+ caracteres)
 (e opcionalmente `ADMIN_USER`) no primeiro start ou use o comando acima.
 
 ### Variáveis de ambiente
@@ -70,6 +76,9 @@ Em produção (`NODE_ENV=production`) nenhum usuário padrão é criado: defina 
 | `PORT` | Porta HTTP (padrão 3000) |
 | `DB_PATH` | Caminho do banco SQLite (padrão `data/historias-atlanticas.db`) |
 | `ADMIN_USER`, `ADMIN_PASSWORD` | Cria o primeiro administrador |
+| `TRUST_PROXY=1` | Obrigatória quando o site fica atrás de um proxy (Render, Railway, nginx). Não use sem proxy |
+| `HOST` | Endereço em que o servidor escuta (padrão: todos) |
+| `BACKUP_KEEP` | Quantas cópias diárias manter (padrão 14) |
 | `COOKIE_SECURE=1` | Força cookie `Secure` (use atrás de HTTPS) |
 
 ### Publicar
@@ -83,6 +92,21 @@ docker run -p 3000:3000 -v $(pwd)/dados:/app/data-db -e ADMIN_PASSWORD=troque-is
 
 O volume guarda o banco, ou seja, **as correções dos administradores e as contas/favoritos dos usuários**.
 Faça backup desse arquivo (`historias-atlanticas.db`) — ou exporte o CSV pelo painel — regularmente.
+
+### Cópias de segurança e desfazer
+
+O servidor guarda uma cópia do banco por dia em `backups/`, ao lado do banco. Pelo painel dá para criar e
+baixar cópias. Guarde algumas **fora do servidor**: se o disco se perder, as cópias vão junto. Elas contêm
+e-mails e senhas cifradas dos usuários.
+
+```bash
+npm run db:backup                 # cria uma cópia
+npm run db:restore                # lista as cópias
+npm run db:restore -- <nome.db>   # restaura (com o servidor fechado)
+```
+
+Em *Administração → Histórico*, cada ação tem **Desfazer**. Ações feitas antes desta função existir não podem
+ser desfeitas.
 
 ## Organização
 

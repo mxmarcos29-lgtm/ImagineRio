@@ -124,6 +124,25 @@ CREATE TABLE IF NOT EXISTS favorites (
   created_at TEXT,
   PRIMARY KEY (user_id, kind, target)
 );
+
+-- perfis removidos por mesclagem: links antigos levam ao perfil que ficou
+CREATE TABLE IF NOT EXISTS entity_redirects (
+  old_id INTEGER PRIMARY KEY,
+  old_slug TEXT,
+  new_id INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_redirect_slug ON entity_redirects(old_slug);
+
+-- comandos que revertem cada ação da administração (ver lib/undo.js)
+CREATE TABLE IF NOT EXISTS undo_log (
+  id INTEGER PRIMARY KEY,
+  grp INTEGER NOT NULL,
+  tbl TEXT NOT NULL,
+  pk TEXT NOT NULL,
+  sql TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_undo_grp ON undo_log(grp);
+CREATE INDEX IF NOT EXISTS idx_undo_row ON undo_log(tbl, pk);
 `;
 
 /** Migrações simples para bancos criados por versões anteriores. */
@@ -132,6 +151,10 @@ function migrate(d) {
   // usuários antigos eram todos administradores
   if (!cols.has('role')) d.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin'");
   if (!cols.has('display_name')) d.exec("ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''");
+  const aud = new Set(d.prepare('PRAGMA table_info(audit)').all().map((c) => c.name));
+  if (!aud.has('undo_group')) d.exec('ALTER TABLE audit ADD COLUMN undo_group INTEGER');
+  if (!aud.has('undone_at')) d.exec('ALTER TABLE audit ADD COLUMN undone_at TEXT');
+  if (!aud.has('undone_by')) d.exec('ALTER TABLE audit ADD COLUMN undone_by TEXT');
 }
 
 let db;
@@ -176,7 +199,10 @@ export function setMeta(key, value) {
     .run(key, JSON.stringify(value));
 }
 
+/** Grupo da ação em andamento (preenchido por lib/undo.js). */
+export const undoState = { group: null };
+
 export function audit(user, action, target, detail) {
-  openDb().prepare('INSERT INTO audit(at, user, action, target, detail) VALUES(?,?,?,?,?)')
-    .run(now(), user || null, action, target || null, detail ? JSON.stringify(detail) : null);
+  openDb().prepare('INSERT INTO audit(at, user, action, target, detail, undo_group) VALUES(?,?,?,?,?,?)')
+    .run(now(), user || null, action, target || null, detail ? JSON.stringify(detail) : null, undoState.group);
 }

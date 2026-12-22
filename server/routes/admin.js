@@ -1,38 +1,30 @@
 import { Router } from 'express';
-import { openDb, now, audit, tx } from '../db.js';
-import { login, logout, currentUser, requireAdmin, loginAllowed, loginFailed } from '../lib/auth.js';
+import { openDb, now, audit } from '../db.js';
+import { action, undoAction } from '../lib/undo.js';
+import { BACKUP_DIR, createBackup, listBackups, validBackupName } from '../lib/backup.js';
+import { requireAdmin } from '../lib/auth.js';
 import { invalidate, buildProfile, relLabel } from '../lib/profile.js';
 import { rebuildLocations } from '../lib/geocode.js';
-import { analyze, mergeEntities, refreshEntityName, detectKind } from '../lib/analysis.js';
+import { analyze, createEntity, mergeEntities, refreshEntityName } from '../lib/analysis.js';
 import { streetKey } from '../lib/address.js';
 import { categoryInfo } from '../lib/categories.js';
-import { slugify, stripAccents, nameKey } from '../lib/text.js';
+import { slugify, stripAccents } from '../lib/text.js';
 
 const router = Router();
 
-// ---------------------------------------------------------------- sessão
-router.post('/login', (req, res) => {
-  if (!loginAllowed(req.ip)) return res.status(429).json({ error: 'Muitas tentativas. Aguarde alguns minutos.' });
-  const { username, password } = req.body || {};
-  const u = login(res, req, String(username || ''), String(password || ''));
-  if (!u) {
-    loginFailed(req.ip);
-    return res.status(401).json({ error: 'Usuário ou senha incorretos.' });
-  }
-  audit(u.username, 'login');
-  res.json({ user: u });
-});
-
-router.post('/logout', (req, res) => {
-  logout(req, res);
-  res.json({ ok: true });
-});
-
-router.get('/me', (req, res) => {
-  const u = currentUser(req);
-  if (!u) return res.status(401).json({ error: 'Não autenticado.' });
-  res.json({ user: u });
-});
+// O Almanak Laemmert circulou de 1844 a 1940.
+const YEAR_MIN = 1844;
+const YEAR_MAX = 1940;
+/** Ano digitado: vazio vira null; qualquer coisa que não seja um ano do Almanak é recusada. */
+function parseYear(v, label = 'Ano') {
+  if (v === '' || v == null) return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < YEAR_MIN || n > YEAR_MAX) throw new Error(`${label} inválido: "${v}". Use um ano entre ${YEAR_MIN} e ${YEAR_MAX}.`);
+  return n;
+}
+function checkSpan(start, end) {
+  if (start && end && start > end) throw new Error('O ano de início não pode ser maior que o de fim.');
+}
 
 router.use(requireAdmin);
 
@@ -138,16 +130,21 @@ function applySuggestion(db, s, body, user) {
     case 'vinculo': {
       const r = db.prepare('SELECT * FROM relationships WHERE id = ?').get(p.relationship);
       if (!r) throw new Error('Vínculo não encontrado.');
-      const start = body.startYear !== undefined ? body.startYear || null : r.start_year;
-      const end = body.endYear !== undefined ? body.endYear || null : r.end_year;
+      const start = body.startYear !== undefined ? parseYear(body.startYear, 'Início') : r.start_year;
+      const end = body.endYear !== undefined ? parseYear(body.endYear, 'Fim') : r.end_year;
+      checkSpan(start, end);
       const type = body.relType || r.type;
-      db.prepare("UPDATE relationships SET status = 'confirmada', start_year = ?, end_year = ?, type = ?, updated_at = ? WHERE id = ?").run(start, end, type, now(), r.id);
+      if (!REL_TYPES.includes(type)) throw new Error('Tipo de vínculo inválido.');
+      const key = `${type}:${r.a_id}:${r.b_id}`;
+      if (db.prepare('SELECT 1 FROM relationships WHERE key = ? AND id != ?').get(key, r.id)) throw new Error('Já existe um vínculo igual entre esses perfis.');
+      db.prepare("UPDATE relationships SET status = 'confirmada', start_year = ?, end_year = ?, type = ?, key = ?, origin = ?, updated_at = ? WHERE id = ?")
+        .run(start, end, type, key, type !== r.type ? 'editado' : r.origin, now(), r.id);
       audit(user, 'confirmar vínculo', `vinculo:${r.id}`, { type, start, end });
       break;
     }
     case 'ano': {
       const ids = p.records || [p.record];
-      const to = body.value !== undefined ? (body.value === '' || body.value == null ? null : Number(body.value)) : p.to;
+      const to = body.value !== undefined ? parseYear(body.value) : p.to;
       const upd = db.prepare('UPDATE records SET year = ?, updated_at = ? WHERE id = ?');
       for (const id of ids) upd.run(to, now(), id);
       audit(user, 'corrigir ano', `registros:${ids.length}`, { de: p.from, para: to, registros: ids });
@@ -197,7 +194,7 @@ router.post('/suggestions/:id/:action', (req, res) => {
   if (!s) return res.status(404).json({ error: 'Sugestão não encontrada.' });
   if (s.status !== 'pendente') return res.status(409).json({ error: 'Esta sugestão já foi resolvida.' });
   try {
-    const relocate = tx(() => (req.params.action === 'approve' ? applySuggestion : rejectSuggestion)(db, s, req.body || {}, req.user.username));
+    const relocate = action(() => (req.params.action === 'approve' ? applySuggestion : rejectSuggestion)(db, s, req.body || {}, req.user.username));
     afterChange(db, { relocate });
     res.json({ ok: true });
   } catch (e) {
@@ -216,7 +213,7 @@ router.post('/suggestions/bulk', (req, res) => {
     const s = db.prepare("SELECT * FROM suggestions WHERE id = ? AND status = 'pendente'").get(Number(id));
     if (!s) continue;
     try {
-      const r = tx(() => (action === 'approve' ? applySuggestion : rejectSuggestion)(db, s, {}, req.user.username));
+      const r = action(() => (action === 'approve' ? applySuggestion : rejectSuggestion)(db, s, {}, req.user.username));
       relocate = relocate || r;
       ok++;
     } catch (e) {
@@ -258,10 +255,12 @@ router.patch('/records/:id', (req, res) => {
   const b = req.body || {};
   const fields = ['category', 'year', 'name', 'address', 'ad', 'reference', 'notes', 'hidden'];
   const changes = {};
+  let year;
+  try { year = parseYear(b.year); } catch (e) { return res.status(400).json({ error: e.message }); }
   for (const f of fields) {
     if (b[f] === undefined) continue;
     let v = b[f];
-    if (f === 'year') v = v === '' || v == null ? null : Number(v);
+    if (f === 'year') v = year;
     else if (f === 'hidden') v = v ? 1 : 0;
     else v = String(v).trim();
     if (v !== r[f]) changes[f] = v;
@@ -270,7 +269,7 @@ router.patch('/records/:id', (req, res) => {
   if (b.entityId !== undefined && Number(b.entityId) !== r.entity_id) entityChange = b.entityId === 'novo' ? 'novo' : Number(b.entityId);
   if (!Object.keys(changes).length && !entityChange) return res.json({ ok: true, unchanged: true });
   try {
-    tx(() => {
+    action(() => {
       if (Object.keys(changes).length) {
         const sets = Object.keys(changes).map((k) => `${k} = ?`).join(', ');
         db.prepare(`UPDATE records SET ${sets}, updated_at = ? WHERE id = ?`).run(...Object.values(changes), now(), id);
@@ -279,14 +278,10 @@ router.patch('/records/:id', (req, res) => {
       if (entityChange) {
         let target = entityChange;
         if (target === 'novo') {
-          const name = changes.name ?? r.name;
-          let slug = slugify(name) || 'registro';
-          while (db.prepare('SELECT 1 FROM entities WHERE slug = ?').get(slug)) slug = `${slug}-${Math.random().toString(36).slice(2, 5)}`;
-          target = Number(db.prepare('INSERT INTO entities(slug, name, kind, name_key, created_at, updated_at) VALUES(?,?,?,?,?,?)')
-            .run(slug, name, detectKind(name, changes.category ?? r.category), nameKey(name), now(), now()).lastInsertRowid);
+          target = createEntity(db, changes.name ?? r.name, changes.category ?? r.category);
         } else if (!db.prepare('SELECT 1 FROM entities WHERE id = ?').get(target)) throw new Error('Entidade de destino não existe.');
         db.prepare('UPDATE records SET entity_id = ? WHERE id = ?').run(target, id);
-        if (!db.prepare('SELECT 1 FROM records WHERE entity_id = ?').get(oldEntity)) db.prepare('DELETE FROM entities WHERE id = ?').run(oldEntity);
+        if (!db.prepare('SELECT 1 FROM records WHERE entity_id = ?').get(oldEntity)) mergeEntities(db, target, oldEntity);
         changes.entity_id = target;
       }
       audit(req.user.username, 'editar registro', `registro:${id}`, { antes: Object.fromEntries(Object.keys(changes).map((k) => [k, r[k]])), depois: changes });
@@ -326,8 +321,10 @@ router.patch('/entities/:id', (req, res) => {
   if (kind !== undefined && ['pessoa', 'firma', 'instituicao', 'produto'].includes(kind) && kind !== e.kind) ch.kind = kind;
   if (notes !== undefined && notes !== e.notes) ch.notes = String(notes);
   if (Object.keys(ch).length) {
-    db.prepare(`UPDATE entities SET ${Object.keys(ch).map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).run(...Object.values(ch), now(), id);
-    audit(req.user.username, 'editar entidade', `entidade:${id}`, { antes: Object.fromEntries(Object.keys(ch).map((k) => [k, e[k]])), depois: ch });
+    action(() => {
+      db.prepare(`UPDATE entities SET ${Object.keys(ch).map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).run(...Object.values(ch), now(), id);
+      audit(req.user.username, 'editar entidade', `entidade:${id}`, { antes: Object.fromEntries(Object.keys(ch).map((k) => [k, e[k]])), depois: ch });
+    });
     invalidate();
   }
   res.json({ ok: true });
@@ -340,7 +337,7 @@ router.post('/entities/:id/merge', (req, res) => {
   const a = db.prepare('SELECT * FROM entities WHERE id = ?').get(keep);
   const b = db.prepare('SELECT * FROM entities WHERE id = ?').get(drop);
   if (!a || !b || keep === drop) return res.status(400).json({ error: 'Selecione duas entidades diferentes.' });
-  tx(() => {
+  action(() => {
     mergeEntities(db, keep, drop);
     audit(req.user.username, 'mesclar', `entidade:${keep}`, { removida: { id: b.id, name: b.name }, mantida: a.name });
   });
@@ -356,13 +353,10 @@ router.post('/entities/:id/split', (req, res) => {
   if (!e || !ids.length) return res.status(400).json({ error: 'Selecione os registros a separar.' });
   const total = db.prepare('SELECT COUNT(*) n FROM records WHERE entity_id = ?').get(id).n;
   if (ids.length >= total) return res.status(400).json({ error: 'Deixe ao menos um registro na entidade original.' });
-  const newId = tx(() => {
+  const newId = action(() => {
     const first = db.prepare('SELECT name, category FROM records WHERE id = ?').get(ids[0]);
     const name = String(req.body?.name || first.name).trim();
-    let slug = slugify(name) || 'registro';
-    while (db.prepare('SELECT 1 FROM entities WHERE slug = ?').get(slug)) slug = `${slug}-${Math.random().toString(36).slice(2, 5)}`;
-    const nid = Number(db.prepare('INSERT INTO entities(slug, name, kind, name_key, created_at, updated_at) VALUES(?,?,?,?,?,?)')
-      .run(slug, name, detectKind(name, first.category), nameKey(name), now(), now()).lastInsertRowid);
+    const nid = createEntity(db, name, first.category);
     const upd = db.prepare('UPDATE records SET entity_id = ? WHERE id = ? AND entity_id = ?');
     for (const rid of ids) upd.run(nid, rid, id);
     const nn = refreshEntityName(db, id);
@@ -376,6 +370,12 @@ router.post('/entities/:id/split', (req, res) => {
 
 // ---------------------------------------------------------------- vínculos
 const REL_TYPES = ['socio', 'sucessao', 'reorganizacao', 'responsavel', 'familia', 'outro'];
+/** Encerra a sugestão pendente ligada a um vínculo decidido fora da fila de revisão. */
+function closeRelSuggestion(db, relId, status, user) {
+  db.prepare(`UPDATE suggestions SET status = ?, resolved_at = ?, resolved_by = ?, resolution = 'resolvida na página do perfil'
+    WHERE type = 'vinculo' AND status = 'pendente' AND json_extract(payload, '$.relationship') = ?`).run(status, now(), user, relId);
+}
+
 router.post('/relationships', (req, res) => {
   const db = openDb();
   const { aId, bId, type, startYear, endYear, evidence } = req.body || {};
@@ -384,13 +384,23 @@ router.post('/relationships', (req, res) => {
   const b = Number(bId);
   if (!a || !b || a === b) return res.status(400).json({ error: 'Escolha duas entidades diferentes.' });
   const key = `${type}:${a}:${b}`;
+  let start;
+  let end;
   try {
-    db.prepare(`INSERT INTO relationships(key, a_id, b_id, type, start_year, end_year, status, confidence, evidence, origin, created_at, updated_at)
-      VALUES(?,?,?,?,?,?, 'confirmada', 1, ?, 'manual', ?, ?)`).run(key, a, b, type, startYear || null, endYear || null, String(evidence || ''), now(), now());
-  } catch {
-    return res.status(409).json({ error: 'Este vínculo já existe.' });
+    start = parseYear(startYear, 'Início');
+    end = parseYear(endYear, 'Fim');
+    checkSpan(start, end);
+  } catch (e) {
+    return res.status(400).json({ error: e.message });
   }
-  audit(req.user.username, 'criar vínculo', key, { startYear, endYear });
+  if (db.prepare("SELECT 1 FROM relationships WHERE key = ? AND status != 'rejeitada'").get(key)) return res.status(409).json({ error: 'Este vínculo já existe.' });
+  action(() => {
+    // um vínculo recusado antes pode ser criado à mão depois
+    db.prepare('DELETE FROM relationships WHERE key = ?').run(key);
+    db.prepare(`INSERT INTO relationships(key, a_id, b_id, type, start_year, end_year, status, confidence, evidence, origin, created_at, updated_at)
+      VALUES(?,?,?,?,?,?, 'confirmada', 1, ?, 'manual', ?, ?)`).run(key, a, b, type, start, end, String(evidence || ''), now(), now());
+    audit(req.user.username, 'criar vínculo', key, { startYear: start, endYear: end });
+  });
   invalidate();
   res.status(201).json({ ok: true });
 });
@@ -403,23 +413,28 @@ router.patch('/relationships/:id', (req, res) => {
   const b = req.body || {};
   const ch = {};
   if (b.type && REL_TYPES.includes(b.type)) ch.type = b.type;
-  if (b.startYear !== undefined) ch.start_year = b.startYear || null;
-  if (b.endYear !== undefined) ch.end_year = b.endYear || null;
+  try {
+    if (b.startYear !== undefined) ch.start_year = parseYear(b.startYear, 'Início');
+    if (b.endYear !== undefined) ch.end_year = parseYear(b.endYear, 'Fim');
+    checkSpan(ch.start_year ?? r.start_year, ch.end_year ?? r.end_year);
+  } catch (e) {
+    return res.status(400).json({ error: e.message });
+  }
   if (b.status && ['sugerida', 'confirmada', 'rejeitada'].includes(b.status)) ch.status = b.status;
   if (b.evidence !== undefined) ch.evidence = String(b.evidence);
   if (b.swap) { ch.a_id = r.b_id; ch.b_id = r.a_id; }
   if (ch.type || ch.a_id) ch.key = `${ch.type || r.type}:${ch.a_id || r.a_id}:${ch.b_id || r.b_id}`;
+  if (ch.key && ch.key !== r.key) {
+    if (db.prepare('SELECT 1 FROM relationships WHERE key = ?').get(ch.key)) return res.status(409).json({ error: 'Já existe um vínculo igual.' });
+    // marca como corrigido para a reanálise não recriar a versão antiga
+    if (r.origin === 'auto') ch.origin = 'editado';
+  }
   if (!Object.keys(ch).length) return res.json({ ok: true });
-  try {
+  action(() => {
     db.prepare(`UPDATE relationships SET ${Object.keys(ch).map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).run(...Object.values(ch), now(), id);
-  } catch {
-    return res.status(409).json({ error: 'Já existe um vínculo igual.' });
-  }
-  if (ch.status && ch.status !== 'sugerida') {
-    db.prepare("UPDATE suggestions SET status = ?, resolved_at = ?, resolved_by = ?, resolution = 'resolvida na página da entidade' WHERE key = ? AND status = 'pendente'")
-      .run(ch.status === 'confirmada' ? 'aprovada' : 'rejeitada', now(), req.user.username, `rel:${r.key}`);
-  }
-  audit(req.user.username, 'editar vínculo', `vinculo:${id}`, ch);
+    if (ch.status && ch.status !== 'sugerida') closeRelSuggestion(db, id, ch.status === 'confirmada' ? 'aprovada' : 'rejeitada', req.user.username);
+    audit(req.user.username, 'editar vínculo', `vinculo:${id}`, ch);
+  });
   invalidate();
   res.json({ ok: true });
 });
@@ -428,9 +443,12 @@ router.delete('/relationships/:id', (req, res) => {
   const db = openDb();
   const r = db.prepare('SELECT * FROM relationships WHERE id = ?').get(Number(req.params.id));
   if (!r) return res.status(404).json({ error: 'Não encontrado.' });
-  if (r.origin === 'auto') db.prepare("UPDATE relationships SET status = 'rejeitada', updated_at = ? WHERE id = ?").run(now(), r.id);
-  else db.prepare('DELETE FROM relationships WHERE id = ?').run(r.id);
-  audit(req.user.username, 'remover vínculo', `vinculo:${r.id}`, { key: r.key });
+  action(() => {
+    if (r.origin !== 'manual') db.prepare("UPDATE relationships SET status = 'rejeitada', updated_at = ? WHERE id = ?").run(now(), r.id);
+    else db.prepare('DELETE FROM relationships WHERE id = ?').run(r.id);
+    closeRelSuggestion(db, r.id, 'rejeitada', req.user.username);
+    audit(req.user.username, 'remover vínculo', `vinculo:${r.id}`, { key: r.key });
+  });
   invalidate();
   res.json({ ok: true });
 });
@@ -459,7 +477,7 @@ router.post('/streets', (req, res) => {
   if (!name || !String(name).trim()) return res.status(400).json({ error: 'Informe o nome do logradouro.' });
   let id = slugify(name);
   while (db.prepare('SELECT 1 FROM streets WHERE id = ?').get(id)) id = `${slugify(name)}-${Math.random().toString(36).slice(2, 5)}`;
-  tx(() => {
+  action(() => {
     db.prepare('INSERT INTO streets(id, name, current_name, certainty, geom, notes, updated_at) VALUES(?,?,?,?,?,?,?)')
       .run(id, String(name).trim(), String(currentName || ''), ['alta', 'media', 'baixa'].includes(certainty) ? certainty : 'baixa', JSON.stringify(Array.isArray(geom) ? geom : []), String(notes || ''), now());
     const ins = db.prepare("INSERT INTO street_aliases(key, street_id, label, source) VALUES(?,?,?, 'admin') ON CONFLICT(key) DO UPDATE SET street_id = excluded.street_id, source = 'admin'");
@@ -482,10 +500,10 @@ router.patch('/streets/:id', (req, res) => {
   if (b.certainty && ['alta', 'media', 'baixa'].includes(b.certainty)) ch.certainty = b.certainty;
   if (b.notes !== undefined) ch.notes = String(b.notes);
   if (Array.isArray(b.geom)) ch.geom = JSON.stringify(b.geom.filter((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)));
-  if (Object.keys(ch).length) {
+  if (Object.keys(ch).length) action(() => {
     db.prepare(`UPDATE streets SET ${Object.keys(ch).map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).run(...Object.values(ch), now(), s.id);
     audit(req.user.username, 'editar logradouro', `rua:${s.id}`, { antes: Object.fromEntries(Object.keys(ch).map((k) => [k, s[k]])), depois: ch });
-  }
+  });
   afterChange(db, { relocate: ch.geom ? 'all' : null });
   res.json({ ok: true });
 });
@@ -496,20 +514,24 @@ router.post('/streets/:id/aliases', (req, res) => {
   if (!s) return res.status(404).json({ error: 'Não encontrado.' });
   const keys = [].concat(req.body?.keys || []).concat(req.body?.label ? [streetKey(req.body.label)] : []).filter(Boolean);
   const ins = db.prepare("INSERT INTO street_aliases(key, street_id, label, source) VALUES(?,?,?, 'admin') ON CONFLICT(key) DO UPDATE SET street_id = excluded.street_id, source = 'admin'");
-  for (const k of keys) ins.run(k, s.id, req.body?.label || k);
-  // sugestões de grafia correspondentes ficam resolvidas
-  for (const k of keys) {
-    db.prepare("UPDATE suggestions SET status = 'aprovada', resolved_at = ?, resolved_by = ?, resolution = 'associada manualmente' WHERE key = ? AND status = 'pendente'").run(now(), req.user.username, `rua:${k}`);
-  }
-  audit(req.user.username, 'associar grafias', `rua:${s.id}`, { keys });
+  action(() => {
+    for (const k of keys) ins.run(k, s.id, req.body?.label || k);
+    // sugestões de grafia correspondentes ficam resolvidas
+    for (const k of keys) {
+      db.prepare("UPDATE suggestions SET status = 'aprovada', resolved_at = ?, resolved_by = ?, resolution = 'associada manualmente' WHERE key = ? AND status = 'pendente'").run(now(), req.user.username, `rua:${k}`);
+    }
+    audit(req.user.username, 'associar grafias', `rua:${s.id}`, { keys });
+  });
   afterChange(db, { relocate: 'all' });
   res.json({ ok: true });
 });
 
 router.delete('/streets/:id/aliases/:key', (req, res) => {
   const db = openDb();
-  db.prepare('DELETE FROM street_aliases WHERE key = ? AND street_id = ?').run(req.params.key, req.params.id);
-  audit(req.user.username, 'remover grafia', `rua:${req.params.id}`, { key: req.params.key });
+  action(() => {
+    db.prepare('DELETE FROM street_aliases WHERE key = ? AND street_id = ?').run(req.params.key, req.params.id);
+    audit(req.user.username, 'remover grafia', `rua:${req.params.id}`, { key: req.params.key });
+  });
   afterChange(db, { relocate: 'all' });
   res.json({ ok: true });
 });
@@ -519,12 +541,39 @@ router.get('/audit', (req, res) => {
   const db = openDb();
   const page = Math.max(1, Number(req.query.page) || 1);
   const total = db.prepare('SELECT COUNT(*) n FROM audit').get().n;
-  const items = db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 50 OFFSET ?').all((page - 1) * 50).map((a) => ({ ...a, detail: json(a.detail, null) }));
+  const items = db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 50 OFFSET ?').all((page - 1) * 50).map((a) => ({ ...a,
+    canUndo: a.undo_group != null && !a.undone_at && !!db.prepare('SELECT 1 FROM undo_log WHERE grp = ? LIMIT 1').get(a.undo_group), detail: json(a.detail, null) }));
   res.json({ total, page, items });
+});
+
+router.post('/audit/:id/undo', (req, res) => {
+  try {
+    undoAction(Number(req.params.id), req.user.username);
+  } catch (e) {
+    return res.status(409).json({ error: e.message });
+  }
+  afterChange(openDb(), { relocate: 'all' });
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------- cópias de segurança
+router.get('/backups', (req, res) => res.json({ items: listBackups() }));
+
+router.post('/backups', (req, res) => {
+  const name = createBackup('manual');
+  audit(req.user.username, 'criar cópia de segurança', name);
+  res.status(201).json({ ok: true, name });
+});
+
+router.get('/backups/:name', (req, res) => {
+  if (!validBackupName(req.params.name)) return res.status(404).json({ error: 'Cópia não encontrada.' });
+  audit(req.user.username, 'baixar cópia de segurança', req.params.name);
+  res.download(req.params.name, { root: BACKUP_DIR });
 });
 
 router.post('/reanalyze', (req, res) => {
   const db = openDb();
+  createBackup('seguranca');
   rebuildLocations(db);
   const r = analyze(db);
   invalidate();

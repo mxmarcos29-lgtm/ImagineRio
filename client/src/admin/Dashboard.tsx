@@ -26,6 +26,33 @@ export const TYPE_INFO: Record<string, { label: string; help: string }> = {
   relato: { label: 'Relatos de visitantes', help: 'Correções enviadas pelo formulário público.' },
 };
 
+interface Backup { name: string; size: number; at: string; kind: string }
+const BACKUP_KIND: Record<string, string> = { auto: 'diária', manual: 'manual', seguranca: 'antes da reanálise' };
+
+function Backups() {
+  const { toast } = useAdmin();
+  const [items, setItems] = useState<Backup[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => api<{ items: Backup[] }>('/admin/backups').then((r) => setItems(r.items));
+  useEffect(() => { load(); }, []);
+  return (
+    <>
+      <h2>Cópias de segurança</h2>
+      <p className="muted small">Uma cópia por dia é feita sozinha (ficam as 14 últimas); as manuais ficam guardadas. Baixe uma de vez em quando para outro computador. O arquivo contém os e-mails dos usuários: não compartilhe.</p>
+      <button className="btn" disabled={busy} onClick={async () => {
+        setBusy(true);
+        try { await api('/admin/backups', { method: 'POST' }); toast('Cópia criada.'); await load(); }
+        catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+      }}>{busy ? 'Copiando…' : 'Fazer uma cópia agora'}</button>
+      <ul className="activity">
+        {items?.slice(0, 6).map((b) => (
+          <li key={b.name}><time>{new Date(b.at).toLocaleString('pt-BR')}</time> {BACKUP_KIND[b.kind]} · {(b.size / 1e6).toFixed(1)} MB · <a href={`/api/admin/backups/${b.name}`}>baixar</a></li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export default function Dashboard() {
   const [s, setS] = useState<Stats | null>(null);
   const [busy, setBusy] = useState(false);
@@ -85,6 +112,7 @@ export default function Dashboard() {
         </ul>
       )}
       <p><Link to="/admin/historico">Ver histórico completo</Link></p>
+      <Backups />
     </div>
   );
 }

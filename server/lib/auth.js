@@ -28,21 +28,44 @@ export function createUser(username, password, { role = 'admin', name = '' } = {
   return db.prepare('SELECT id FROM users WHERE username = ?').get(username).id;
 }
 
-/** Garante que exista ao menos um administrador. */
+/** Modo de teste local (`--teste`): permite admin/admin e só aceita acesso deste computador. */
+export const TEST_MODE = process.argv.includes('--teste');
+const MIN_PASSWORD = 8;
+
+/** Garante um administrador e nunca deixa a senha de teste valer fora do modo de teste. */
 export function ensureAdmin(log = console) {
   const db = openDb();
-  const n = db.prepare("SELECT COUNT(*) n FROM users WHERE role = 'admin'").get().n;
-  if (n > 0) return;
-  const pass = process.env.ADMIN_PASSWORD;
+  const production = process.env.NODE_ENV === 'production';
+  db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now());
+
+  const weak = db.prepare("SELECT * FROM users WHERE username = 'admin'").get();
+  if (weak && !TEST_MODE && verifyPassword('admin', weak.pass_hash)) {
+    const pass = crypto.randomBytes(9).toString('base64url');
+    db.prepare('UPDATE users SET pass_hash = ? WHERE id = ?').run(hashPassword(pass), weak.id);
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(weak.id);
+    log.warn('A senha de teste admin/admin foi desativada por segurança.');
+    if (production) log.warn('Defina uma nova com "npm run admin:create -- <usuario> <senha>".');
+    else log.warn(`Nova senha do usuário "admin": ${pass}  (anote; não será mostrada de novo)`);
+    return;
+  }
+
+  if (db.prepare("SELECT COUNT(*) n FROM users WHERE role = 'admin'").get().n > 0) return;
   const user = process.env.ADMIN_USER || 'admin';
-  if (pass) {
-    createUser(user, pass, { role: 'admin', name: 'Administração' });
+  const env = process.env.ADMIN_PASSWORD;
+  if (env && env.length >= MIN_PASSWORD) {
+    createUser(user, env, { role: 'admin', name: 'Administração' });
     log.info(`Administrador "${user}" criado a partir de ADMIN_PASSWORD.`);
-  } else if (process.env.NODE_ENV !== 'production') {
+  } else if (env) {
+    log.warn(`ADMIN_PASSWORD ignorada: precisa ter pelo menos ${MIN_PASSWORD} caracteres. Nenhum administrador foi criado.`);
+  } else if (TEST_MODE) {
     createUser('admin', 'admin', { role: 'admin', name: 'Administração' });
-    log.warn('ATENÇÃO: criado o usuário de desenvolvimento admin/admin. Troque com "npm run admin:create".');
-  } else {
+    log.warn('Modo de teste: usuário admin, senha admin.');
+  } else if (production) {
     log.warn('Nenhum administrador cadastrado. Defina ADMIN_PASSWORD ou rode "npm run admin:create".');
+  } else {
+    const pass = crypto.randomBytes(9).toString('base64url');
+    createUser('admin', pass, { role: 'admin', name: 'Administração' });
+    log.warn(`Administrador criado. Usuário: admin  Senha: ${pass}  (anote; não será mostrada de novo)`);
   }
 }
 
@@ -70,10 +93,8 @@ export function rateHit(ip, bucket = 'login') {
   f.n += 1;
   f.at = Date.now();
   attempts.set(k, f);
+  if (attempts.size > 5000) for (const [key, v] of attempts) if (Date.now() - v.at > 10 * 60 * 1000) attempts.delete(key);
 }
-// compatibilidade
-export const loginAllowed = (ip) => rateAllowed(ip);
-export const loginFailed = (ip) => rateHit(ip);
 
 export function publicUser(u) {
   return { id: u.id, username: u.username, name: u.display_name || u.username, role: u.role };
