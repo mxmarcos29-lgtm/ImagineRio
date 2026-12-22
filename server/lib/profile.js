@@ -1,4 +1,5 @@
 // Monta os dados públicos: pontos do mapa, metadados e perfis.
+import { RENUMBER_YEAR, issueOf, withoutPartial } from './issues.js';
 import { entryKey } from '../db.js';
 import { CATEGORIES, GROUPS, TRADES, categoryInfo } from './categories.js';
 import { invalidateSearch } from './search.js';
@@ -104,12 +105,13 @@ function coverage(db) {
 }
 
 function build(db) {
-  const cov = coverage(db);
+  const allCov = coverage(db);
+  const cov = withoutPartial(allCov);
   const totals = db.prepare('SELECT category, COUNT(*) n, COUNT(DISTINCT entity_id) e FROM records WHERE hidden = 0 GROUP BY category').all();
   const tmap = new Map(totals.map((t) => [t.category, t]));
   const keys = [...new Set([...CATEGORIES.map((c) => c.key), ...totals.map((t) => t.category)])].filter((k) => tmap.has(k));
   const cats = keys.map((k) => {
-    const years = [...(cov.get(k)?.keys() || [])].sort((a, b) => a - b);
+    const years = [...(allCov.get(k)?.keys() || [])].sort((a, b) => a - b);
     return { ...categoryInfo(k), records: tmap.get(k).n, entities: tmap.get(k).e, firstYear: years[0], lastYear: years[years.length - 1], years };
   });
   const catIdx = new Map(cats.map((c, i) => [c.key, i]));
@@ -141,14 +143,14 @@ function build(db) {
     if (real.length) entChanges.set(id, real.map((c) => [c.year]));
   }
 
-  const rows = db.prepare(`SELECT r.id rid, r.year, r.category, r.entity_id, l.idx, l.lat, l.lng, l.precision, l.street_id
+  const rows = db.prepare(`SELECT r.id rid, r.year, r.category, r.address, r.orig_address, r.entity_id, l.idx, l.lat, l.lng, l.precision, l.street_id
     FROM records r JOIN locations l ON l.record_id = r.id
     WHERE r.hidden = 0 AND r.year IS NOT NULL AND l.lat IS NOT NULL ORDER BY r.year, r.id, l.idx`).all();
   const points = [];
   for (const p of rows) {
     const ei = entIdx.get(p.entity_id);
     if (ei == null) continue;
-    points.push([p.year, ei, catIdx.get(p.category) ?? 0, Math.round(p.lat * 1e6) / 1e6, Math.round(p.lng * 1e6) / 1e6, p.rid, (PREC[p.precision] ?? 3) + (p.idx > 0 ? 10 : 0), p.street_id ? stIdx.get(p.street_id) ?? -1 : -1]);
+    points.push([p.year, ei, catIdx.get(p.category) ?? 0, Math.round(p.lat * 1e6) / 1e6, Math.round(p.lng * 1e6) / 1e6, p.rid, (PREC[p.precision] ?? 3) + (p.idx > 0 ? 10 : 0) + (issueOf(p) ? 20 : 0), p.street_id ? stIdx.get(p.street_id) ?? -1 : -1]);
   }
 
   const meta = {
@@ -264,7 +266,11 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
   }
   const periods = [];
   for (const y of years) {
-    const rs = byYear.get(y);
+    // endereços sabidamente trocados na planilha não formam períodos nem mudanças
+    let rs = byYear.get(y);
+    const sure = rs.filter((r) => !issueOf(r));
+    if (!sure.length && years.some((x) => byYear.get(x).some((r) => !issueOf(r)))) continue;
+    if (sure.length) rs = sure;
     const loc = rs.map((r) => r.locations[0]).find((l) => l && l.lat != null) || rs.map((r) => r.locations[0]).find(Boolean);
     // em áreas representadas por um ponto só (Niterói), a rua citada distingue os endereços
     const spot = loc && (AREA_IDS.has(loc.streetId) || !loc.streetId ? `${loc.streetId || ''}/${streetKey(loc.street)}` : loc.streetId);
@@ -328,7 +334,7 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
     events.push({
       year: b.from, type: 'mudanca',
       text: same
-        ? `Muda de número na ${b.streetName}: de ${a.number ?? '?'} para ${b.number ?? '?'}.`
+        ? `Muda de número na ${b.streetName}: de ${a.number ?? '?'} para ${b.number ?? '?'}.${a.to < RENUMBER_YEAR && b.from >= RENUMBER_YEAR ? ` Em ${RENUMBER_YEAR} muitos números mudam ao mesmo tempo na cidade; pode ser só renumeração da rua.` : ''}`
         : `Muda de endereço: de ${a.addressText || '?'} para ${b.addressText || '?'}.`,
       from: { lat: a.lat, lng: a.lng }, to: { lat: b.lat, lng: b.lng },
     });
@@ -384,6 +390,7 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
     yearsActive: years,
     categories,
     periods: periods.map(({ key, ...p }) => p),
+    addressNote: visible.map(issueOf).find(Boolean)?.text ?? null,
     professions: {
       spans: professions.spans.map((sp) => ({ ...sp, info: categoryInfo(sp.category) })),
       changes: professions.changes.map((c) => ({ ...c, text: changeText(c) })),

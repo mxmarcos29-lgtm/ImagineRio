@@ -9,6 +9,8 @@ const LINKS = [
   { to: '/', label: 'Início', end: true },
   { to: '/mapa', label: 'Mapa' },
   { to: '/pessoas', label: 'Pessoas e lugares' },
+  { to: '/estatisticas', label: 'Estatísticas' },
+  { to: '/comparar', label: 'Comparar anos' },
   { to: '/sobre', label: 'Sobre' },
 ];
 

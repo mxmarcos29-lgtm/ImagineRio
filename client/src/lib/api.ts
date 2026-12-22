@@ -42,7 +42,7 @@ export function getPoints() {
       const ent = raw.entities[p[1]];
       return {
         year: p[0], entityIdx: p[1], entityId: ent[0], name: ent[1], kind: ent[2], cat: p[2], lat: p[3], lng: p[4], recordId: p[5],
-        precision: PREC[p[6] % 10] ?? 'aproximada', secondary: p[6] >= 10, streetIdx: p[7] ?? -1,
+        precision: PREC[p[6] % 10] ?? 'aproximada', secondary: Math.floor(p[6] / 10) % 2 === 1, doubtful: p[6] >= 20, streetIdx: p[7] ?? -1,
       };
     });
     return { raw, points };

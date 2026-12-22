@@ -12,10 +12,13 @@ import LoginPage from './pages/LoginPage';
 import AccountPage from './pages/AccountPage';
 import { ForgotPage, ResetPage } from './pages/PasswordPages';
 import PrivacyPage from './pages/PrivacyPage';
+import DataPage from './pages/DataPage';
 import NotFound from './pages/NotFound';
 import Spinner from './components/Spinner';
 
-// A área administrativa é carregada sob demanda (não pesa para o público).
+// Carregadas sob demanda, para não pesar na primeira visita.
+const StatsPage = lazy(() => import('./pages/StatsPage'));
+const ComparePage = lazy(() => import('./pages/ComparePage'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 export default function App() {
@@ -36,6 +39,9 @@ export default function App() {
             <Route path="/perfil/:id" element={<ProfilePage />} />
             <Route path="/local/:id" element={<PlacePage />} />
             <Route path="/pessoas" element={<DirectoryPage />} />
+            <Route path="/estatisticas" element={<StatsPage />} />
+            <Route path="/comparar" element={<ComparePage />} />
+            <Route path="/dados" element={<DataPage />} />
             <Route path="/sobre" element={<AboutPage />} />
             <Route path="/entrar" element={<LoginPage />} />
             <Route path="/recuperar-senha" element={<ForgotPage />} />

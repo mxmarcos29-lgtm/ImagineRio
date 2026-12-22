@@ -5,6 +5,7 @@ import { getPlace } from '../lib/api';
 import type { PlaceDetail } from '../lib/types';
 import { BASE_LAYERS, RIO_CENTER } from '../config';
 import { compactYears, fold, initials, yearSpan } from '../lib/format';
+import Cite from '../components/Cite';
 import Spinner from '../components/Spinner';
 import FavoriteButton from '../components/FavoriteButton';
 import { IconPin, IconRoad, IconSearch } from '../components/Icons';
@@ -131,6 +132,8 @@ export default function PlacePage() {
           ))}
         </ul>
       </section>
+
+      <Cite what={{ title: `${p.name} (logradouro)`, path: `/local/${p.id}` }} />
     </div>
   );
 }

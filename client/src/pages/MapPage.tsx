@@ -161,13 +161,15 @@ export default function MapPage() {
     const out: Move[] = [];
     const seen = new Set<number>();
     for (const p of catPoints) {
-      if (p.secondary || seen.has(p.entityId)) continue;
+      if (p.secondary || p.doubtful || seen.has(p.entityId)) continue;
       seen.add(p.entityId);
       const ys = data.entityYears.get(p.entityId);
       if (!ys) continue;
-      const i = ys.indexOf(year);
-      if (i <= 0 || year - ys[i - 1] > 5) continue;
-      const prev = data.primary.get(p.entityId)!.get(ys[i - 1])!;
+      const at = data.primary.get(p.entityId)!;
+      const prev = ys.filter((y) => y < year).reverse().map((y) => at.get(y)!).find((x) => !x.doubtful);
+      if (!prev || year - prev.year > 5) continue;
+      // em 1875 as casas parecem ter sido renumeradas: outro número na mesma rua não é mudança
+      if (prev.year < 1875 && year >= 1875 && prev.streetIdx >= 0 && prev.streetIdx === p.streetIdx) continue;
       if (Math.hypot(prev.lat - p.lat, (prev.lng - p.lng) * 0.92) < 0.0003) continue;
       out.push({ entityId: p.entityId, from: [prev.lat, prev.lng], to: [p.lat, p.lng], color: categories[p.cat]?.color || '#555' });
     }
@@ -426,6 +428,7 @@ export default function MapPage() {
   } else {
     side = (
       <div className="side__body">
+        {visiblePoints.some((p) => p.doubtful) && <p className="notice notice--warn">Na planilha, os endereços dos barbeiros de {year} estão fora de ordem e não correspondem aos nomes. Os pontos deles aqui não são confiáveis.</p>}
         <ResultsList
           items={items} total={allItems.length} year={year} categories={categories} sort={sort} onSort={setSort}
           onSelect={(it) => selectEntity(it.entityId, { fly: true })} onHover={setHover}

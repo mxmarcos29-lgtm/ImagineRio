@@ -3,6 +3,8 @@ import { entryKey, openDb, now } from '../db.js';
 import { getCache, buildProfile } from '../lib/profile.js';
 import { categoryInfo } from '../lib/categories.js';
 import { stripAccents } from '../lib/text.js';
+import { FILE_NAMES, compareYears, publicCsv, stats } from '../lib/stats.js';
+import { TRADES } from '../lib/categories.js';
 import { search } from '../lib/search.js';
 
 const router = Router();
@@ -118,6 +120,36 @@ router.get('/places/:id', (req, res) => {
       ...p, years: [...p.years].sort((a, b) => a - b), numbers: [...p.numbers], categories: [...p.categories].map(categoryInfo),
     })).sort((a, b) => (a.years[0] ?? 9999) - (b.years[0] ?? 9999)),
   });
+});
+
+// Estatísticas e comparação entre dois anos
+const tradeParam = (v) => (Object.hasOwn(TRADES, String(v)) ? String(v) : null);
+function yearParam(v, fallback) {
+  const { years } = getCache(openDb()).meta;
+  const n = Number(v);
+  return v && Number.isInteger(n) ? Math.min(years.at(-1), Math.max(years[0], n)) : fallback;
+}
+
+router.get('/stats', (req, res) => {
+  const { years } = getCache(openDb()).meta;
+  const [from, to] = [yearParam(req.query.de, years[0]), yearParam(req.query.ate, years.at(-1))].sort((x, y) => x - y);
+  res.json(stats({ trade: tradeParam(req.query.oficio), from, to }));
+});
+
+router.get('/compare', (req, res) => {
+  const [a, b] = [yearParam(req.query.a, 1850), yearParam(req.query.b, 1870)].sort((x, y) => x - y);
+  if (a === b) return res.status(400).json({ error: 'Escolha dois anos diferentes.' });
+  res.json(compareYears({ a, b, trade: tradeParam(req.query.oficio) }));
+});
+
+// Dados abertos
+router.get('/download/:file', (req, res) => {
+  const name = req.params.file.replace(/\.csv$/, '');
+  if (!FILE_NAMES.includes(name)) return res.status(404).json({ error: 'Arquivo não encontrado.' });
+  const day = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="historias-atlanticas-${name}-${day}.csv"`);
+  res.send(publicCsv(name, req.query.formato === 'excel'));
 });
 
 // Destaques para a página de apresentação

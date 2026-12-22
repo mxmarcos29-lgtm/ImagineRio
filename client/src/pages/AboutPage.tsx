@@ -44,6 +44,9 @@ export default function AboutPage() {
         A transcrição é mais completa entre 1844 e 1875; a partir de 1876 apenas algumas categorias foram transcritas, por isso
         o número de registros cai bastante na linha do tempo. Isso reflete a planilha, não necessariamente a cidade.
       </p>
+      <p>
+        Você pode <Link to="/dados">baixar os dados e ver como citar</Link>. Os problemas conhecidos da transcrição estão na mesma página.
+      </p>
 
       <h2 id="localizacao">Como os endereços foram localizados</h2>
       <p>

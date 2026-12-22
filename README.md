@@ -210,6 +210,22 @@ python3 scripts/import_xls.py caminho/para/planilha.xls
 npm run db:init -- --force
 ```
 
+## Estatísticas, comparação e dados abertos
+
+- `/estatisticas`: totais, ofícios por ano, ruas, permanência e mudanças. Filtros por ofício e período ficam no endereço da página.
+- `/comparar?a=1850&b=1870`: quem ficou, mudou de rua, entrou e saiu entre dois anos.
+- `/dados`: arquivos CSV e modelos de citação. Os arquivos saem de `/api/download/registros.csv` (também `perfis`, `vinculos` e `logradouros`; `?formato=excel` para o Excel em português). Linhas ocultas e notas internas nunca entram.
+
+A licença dos dados ainda não foi definida. Quando a equipe escolher, atualize “Condições de uso” em `client/src/pages/DataPage.tsx`.
+
+## Problemas conhecidos da transcrição
+
+Ficam em `server/lib/issues.js`:
+
+- **Barbeiros de 1873**: os endereços da planilha estão em ordem alfabética, soltos dos nomes. Não contam como mudança. Corrigir o endereço de uma linha na administração tira a marca dela.
+- **Médicos de 1846** (só nomes com A) e **Boticários de 1875** (só A a J): tratados como listas não transcritas ao calcular ausências e saídas. A marca some quando a lista ganha linhas.
+- **1875**: muitas casas trocam de número na mesma rua, sinal de renumeração.
+
 ## Testes
 
 ```bash

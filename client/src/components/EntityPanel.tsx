@@ -90,6 +90,7 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
 
       <section className="dsec">
         <h3 className="dsec__title">Endereços ({p.periods.length})</h3>
+        {p.addressNote && <p className="notice notice--warn">{p.addressNote}</p>}
         <ol className="periods">
           {p.periods.map((per, i) => {
             const current = year >= per.from && year <= per.to;

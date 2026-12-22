@@ -48,6 +48,8 @@ export interface MapPoint {
   recordId: number;
   precision: 'numero' | 'rua' | 'local' | 'aproximada';
   secondary: boolean;
+  /** endereço sabidamente trocado na planilha */
+  doubtful: boolean;
   streetIdx: number;
 }
 
@@ -142,6 +144,7 @@ export interface Profile {
   yearsActive: number[];
   categories: Category[];
   periods: Period[];
+  addressNote: string | null;
   events: ProfileEvent[];
   relationships: Relationship[];
   nameVariants: { name: string; years: number[] }[];
@@ -194,4 +197,51 @@ export interface Favorite {
   createdAt: string;
   entity?: { id: number; slug: string; name: string; kind: Kind; first: number | null; last: number | null; n: number; categories: Category[] };
   street?: { id: string; name: string; current_name: string; people: number; geom: [number, number][] };
+}
+
+export interface TradeOption { key: string; label: string; lists: string[] }
+
+export interface Stats {
+  from: number;
+  to: number;
+  trade: string | null;
+  years: [number, number];
+  options: TradeOption[];
+  notes: string[];
+  totals: { entries: number; people: number; kinds: Partial<Record<Kind, number>>; streets: number };
+  trades: (TradeOption & { spans: { label: string; from: number; to: number }[]; series: { year: number; n: number | null }[] })[];
+  streets: { id: string; name: string; current: string; n: number }[];
+  permanence: { label: string; n: number }[];
+  mobility: { year: number; pairs: number; moved: number; pct: number | null }[];
+  changes: { text: string; n: number }[];
+}
+
+export type CompareStatus = 'ficou' | 'numero' | 'mudou' | 'saiu' | 'entrou' | 'outro-oficio' | 'sem-endereco' | 'incerto';
+
+export interface CompareItem {
+  id: number;
+  slug: string;
+  name: string;
+  kind: Kind;
+  status: CompareStatus;
+  cats: string[];
+  a: [number, number] | null;
+  b: [number, number] | null;
+  addressA: string | null;
+  addressB: string | null;
+}
+
+export interface Comparison {
+  a: number;
+  b: number;
+  trade: string | null;
+  years: number[];
+  options: TradeOption[];
+  counts: Partial<Record<CompareStatus, number>>;
+  totalA: number;
+  totalB: number;
+  onlyA: string[];
+  onlyB: string[];
+  notes: string[];
+  items: CompareItem[];
 }

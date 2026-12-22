@@ -5,6 +5,7 @@ import MiniMap from '../components/MiniMap';
 import ReportDialog from '../components/ReportDialog';
 import { IconFlag, IconLink, IconPin, IconSwap, KindIcon } from '../components/Icons';
 import FavoriteButton from '../components/FavoriteButton';
+import Cite from '../components/Cite';
 import ProfessionLanes from '../components/ProfessionLanes';
 import { getProfile } from '../lib/api';
 import { groupEntries, KIND_LABEL, PRECISION_LABEL, compactYears, plural, yearSpan } from '../lib/format';
@@ -24,6 +25,9 @@ const EVENT_LABEL: Record<ProfileEvent['type'], string> = {
 const REL_TYPE: Record<string, string> = {
   socio: 'Sociedade', sucessao: 'Sucessão', reorganizacao: 'Reorganização de firma', responsavel: 'Direção / responsável', familia: 'Parentesco', outro: 'Outro vínculo',
 };
+
+/** As páginas do Almanak de onde veio o perfil, como estão na planilha. */
+const sourceOf = (p: Profile) => [...new Set(p.records.map((r) => r.reference.trim()).filter(Boolean))];
 
 export default function ProfilePage() {
   const { id = '' } = useParams();
@@ -81,6 +85,7 @@ export default function ProfilePage() {
         <div className="profile__actions">
           <Link className="pill pill--dark" to={`/mapa?e=${p.entity.id}&ano=${p.firstYear ?? ''}`}><IconPin width={14} /> Ver no mapa</Link>
           <FavoriteButton kind="entity" id={p.entity.id} variant="pill" />
+          <a className="pill pill--ghost" href="#citar"><IconLink width={14} /> Como citar</a>
           <button className="pill pill--ghost" onClick={() => setReport(true)}><IconFlag width={14} /> Sugerir correção</button>
         </div>
       </header>
@@ -98,6 +103,7 @@ export default function ProfilePage() {
       <div className="profile__grid">
         <section className="card profile__map" aria-labelledby="h-traj">
           <h2 id="h-traj">Trajetória pela cidade</h2>
+          {p.addressNote && <p className="notice notice--warn">{p.addressNote}</p>}
           <MiniMap periods={p.periods} color={color} active={active} onSelect={setActive} />
           <ol className="periods periods--wide">
             {p.periods.map((per, i) => (
@@ -222,6 +228,8 @@ export default function ProfilePage() {
           <button className="pill pill--ghost" onClick={() => setShowAll((s) => !s)}>{showAll ? 'Mostrar menos' : `Mostrar todos os ${recordsByYear.length} anos`}</button>
         )}
       </section>
+
+      <Cite what={{ title: p.entity.name, path: `/perfil/${p.entity.slug}` }} source={sourceOf(p)} />
 
       {report && <ReportDialog entityId={p.entity.id} entityName={p.entity.name} onClose={() => setReport(false)} />}
     </div>
