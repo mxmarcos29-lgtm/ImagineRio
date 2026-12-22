@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { openDb, now, audit } from '../db.js';
+import { entryKey, openDb, now, audit } from '../db.js';
 import { action, undoAction } from '../lib/undo.js';
 import { BACKUP_DIR, createBackup, listBackups, validBackupName } from '../lib/backup.js';
 import { requireAdmin } from '../lib/auth.js';
@@ -61,6 +61,7 @@ router.get('/stats', (req, res) => {
   const parts = db.prepare('SELECT COUNT(*) n, SUM(lat IS NOT NULL) located, SUM(street_id IS NULL) unmatched FROM locations').get();
   res.json({
     records: db.prepare('SELECT COUNT(*) n FROM records').get().n,
+    entries: db.prepare(`SELECT COUNT(DISTINCT ${entryKey()}) n FROM records WHERE hidden = 0`).get().n,
     hidden: db.prepare('SELECT COUNT(*) n FROM records WHERE hidden = 1').get().n,
     edited: db.prepare("SELECT COUNT(*) n FROM records WHERE name != orig_name OR address != orig_address OR IFNULL(year,0) != IFNULL(orig_year,0)").get().n,
     entities: db.prepare('SELECT COUNT(*) n FROM entities').get().n,
@@ -595,13 +596,13 @@ router.post('/reanalyze', (req, res) => {
 
 router.get('/export.csv', (req, res) => {
   const db = openDb();
-  const rows = db.prepare(`SELECT r.source_id, r.category, r.year, r.name, r.address, r.ad, r.reference, r.notes, r.hidden,
+  const rows = db.prepare(`SELECT r.source_id, MIN(r.id) OVER (PARTITION BY ${entryKey('r')}) entry_id, r.category, r.year, r.name, r.address, r.ad, r.reference, r.notes, r.hidden,
       r.orig_name, r.orig_address, r.orig_year, e.id entity_id, e.name entity_name, e.kind entity_kind,
       (SELECT l.lat FROM locations l WHERE l.record_id = r.id AND l.idx = 0) lat,
       (SELECT l.lng FROM locations l WHERE l.record_id = r.id AND l.idx = 0) lng,
       (SELECT s.name FROM locations l JOIN streets s ON s.id = l.street_id WHERE l.record_id = r.id AND l.idx = 0) street
     FROM records r LEFT JOIN entities e ON e.id = r.entity_id ORDER BY r.category, r.year, r.id`).all();
-  const cols = ['source_id', 'category', 'year', 'name', 'address', 'ad', 'reference', 'notes', 'hidden', 'orig_name', 'orig_address', 'orig_year', 'entity_id', 'entity_name', 'entity_kind', 'street', 'lat', 'lng'];
+  const cols = ['source_id', 'entry_id', 'category', 'year', 'name', 'address', 'ad', 'reference', 'notes', 'hidden', 'orig_name', 'orig_address', 'orig_year', 'entity_id', 'entity_name', 'entity_kind', 'street', 'lat', 'lng'];
   const esc = (v) => (v == null ? '' : /[",\n;]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
   const csv = '﻿' + [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');

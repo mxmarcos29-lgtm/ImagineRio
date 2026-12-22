@@ -7,6 +7,7 @@ import { useAdmin } from './AdminApp';
 
 interface Stats {
   records: number;
+  entries: number;
   hidden: number;
   edited: number;
   entities: number;
@@ -83,8 +84,9 @@ export default function Dashboard() {
       </div>
 
       <dl className="stats">
-        <div><dt>Registros</dt><dd>{s.records.toLocaleString('pt-BR')}</dd></div>
-        <div><dt>Registros corrigidos</dt><dd>{s.edited}</dd></div>
+        <div><dt>Linhas da planilha</dt><dd>{s.records.toLocaleString('pt-BR')}</dd></div>
+        <div><dt>Verbetes do Almanak</dt><dd>{s.entries.toLocaleString('pt-BR')}</dd></div>
+        <div><dt>Linhas corrigidas</dt><dd>{s.edited}</dd></div>
         <div><dt>Perfis</dt><dd>{s.entities.toLocaleString('pt-BR')}</dd></div>
         <div><dt>Endereços localizados</dt><dd>{pct}%</dd></div>
         <div><dt>Pendências</dt><dd>{totalPending}</dd></div>

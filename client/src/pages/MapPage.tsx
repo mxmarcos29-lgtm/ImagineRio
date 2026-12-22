@@ -183,6 +183,15 @@ export default function MapPage() {
   [focus, yearPoints, catPoints, toggles.onlyMovers, toggles.onlyProfession, movers, changesThisYear, selectedId]);
   const moves = focus ? [] : toggles.moves || toggles.onlyMovers ? allMoves.filter((m) => !toggles.onlyProfession || changesThisYear.has(m.entityId)) : [];
 
+  // um pin por pessoa e lugar, mesmo que o verbete esteja em várias listas
+  const pins = useMemo(() => {
+    const seen = new Set<string>();
+    return visiblePoints.filter((p) => {
+      const k = `${p.entityId}:${p.lat}:${p.lng}`;
+      return !seen.has(k) && seen.add(k);
+    });
+  }, [visiblePoints]);
+
   // agrupamento aberto deixa de valer quando o ano ou os filtros mudam
   const ocultarStr = params.get('ocultar') || '';
   useEffect(() => { setClusterSel(null); }, [year, ocultarStr, kind, q, toggles.onlyMovers, toggles.onlyProfession, toggles.onlyFavorites]);
@@ -440,7 +449,7 @@ export default function MapPage() {
 
       <section className="mapcard" aria-label="Mapa e linha do tempo">
         <MapView
-          points={visiblePoints} categories={categories} cluster={toggles.cluster} moves={moves}
+          points={pins} categories={categories} cluster={toggles.cluster} moves={moves}
           trajectory={trajectory} trajectoryColor={profile?.categories[0]?.color}
           streets={toggles.streets ? streets : null} year={year} selectedEntityId={selectedId}
           baseLayer={baseLayer} historicalLayer={histLayer} historicalOpacity={histOpacity} flyTo={flyTo}

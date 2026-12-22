@@ -10,7 +10,7 @@ process.env.DB_PATH = path.join(tmp, 'test.db');
 
 const { openDb, closeDb } = await import('../db.js');
 const { initializeDatabase } = await import('../lib/init.js');
-const { buildProfile, getCache } = await import('../lib/profile.js');
+const { buildProfile, getCache, invalidate } = await import('../lib/profile.js');
 const { search } = await import('../lib/search.js');
 
 test('importa a planilha, localiza endereços e gera perfis', () => {
@@ -38,6 +38,16 @@ test('importa a planilha, localiza endereços e gera perfis', () => {
   assert.ok(search(db, 'antronio jose antunes').entities.some((e) => e.name === 'Antonio José Antunes'));
   assert.equal(search(db, 'teofilo otoni').streets[0].name, 'Rua das Violas');
   assert.equal(search(db, 'ouvidor 1860').year, 1860);
+
+  // o mesmo verbete em várias abas conta uma vez, mesmo depois de corrigir uma das linhas
+  const totals = () => { invalidate(); return getCache(db).meta; };
+  const m = totals();
+  assert.ok(m.totals.records < m.totals.rows - 800 && m.totals.records > m.totals.rows - 1200);
+  assert.ok(m.yearCounts[1874] < db.prepare('SELECT COUNT(*) n FROM records WHERE year = 1874').get().n);
+  assert.equal(Object.values(m.yearCounts).reduce((a, b) => a + b, 0) + 2, m.totals.records);
+  const twin = db.prepare("SELECT MIN(id) id FROM records WHERE category IN ('Armazém', 'Lojas de drogas') AND year = 1874 GROUP BY name, address, reference HAVING COUNT(DISTINCT category) = 2").get();
+  db.prepare("UPDATE records SET name = 'Corrigido' WHERE id = ?").run(twin.id);
+  assert.equal(totals().totals.records, m.totals.records);
 
   const cache = getCache(db);
   assert.ok(JSON.parse(cache.pointsPayload).points.length > 15000);

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { openDb, now } from '../db.js';
+import { entryKey, openDb, now } from '../db.js';
 import { getCache, buildProfile } from '../lib/profile.js';
 import { categoryInfo } from '../lib/categories.js';
 import { stripAccents } from '../lib/text.js';
@@ -40,7 +40,7 @@ router.get('/entities', (req, res) => {
   const sort = String(req.query.sort || 'nome');
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(100, Math.max(5, Number(req.query.limit) || 30));
-  const rows = db.prepare(`SELECT e.id, e.slug, e.name, e.kind, MIN(r.year) first, MAX(r.year) last, COUNT(*) n,
+  const rows = db.prepare(`SELECT e.id, e.slug, e.name, e.kind, MIN(r.year) first, MAX(r.year) last, COUNT(DISTINCT ${entryKey('r')}) n,
       GROUP_CONCAT(DISTINCT r.category) cats, GROUP_CONCAT(DISTINCT r.name) names
     FROM entities e JOIN records r ON r.entity_id = e.id AND r.hidden = 0 GROUP BY e.id`).all();
   let list = rows;
@@ -88,14 +88,16 @@ router.get('/places/:id', (req, res) => {
   const db = openDb();
   const s = db.prepare('SELECT id, name, current_name, certainty, geom, notes FROM streets WHERE id = ?').get(req.params.id);
   if (!s) return res.status(404).json({ error: 'Lugar não encontrado.' });
-  const rows = db.prepare(`SELECT r.year, r.category, r.entity_id, l.number, l.suffix, l.street_text, l.lat, l.lng, e.name, e.slug, e.kind
+  const rows = db.prepare(`SELECT r.year, r.category, r.entity_id, ${entryKey('r')} AS entry, l.number, l.suffix, l.street_text, l.lat, l.lng, e.name, e.slug, e.kind
     FROM locations l JOIN records r ON r.id = l.record_id JOIN entities e ON e.id = r.entity_id
     WHERE l.street_id = ? AND r.hidden = 0 ORDER BY r.year`).all(s.id);
   const people = new Map();
   const years = {};
+  const seen = new Set();
   const names = new Map();
   for (const r of rows) {
-    if (r.year) years[r.year] = (years[r.year] || 0) + 1;
+    // o mesmo verbete, transcrito em várias abas ou com dois números, conta uma vez
+    if (r.year && !seen.has(r.entry)) { seen.add(r.entry); years[r.year] = (years[r.year] || 0) + 1; }
     if (r.year) {
       const t = r.street_text;
       const n = names.get(t) || { label: t, from: r.year, to: r.year, n: 0 };

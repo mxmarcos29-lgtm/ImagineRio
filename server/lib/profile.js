@@ -1,4 +1,5 @@
 // Monta os dados públicos: pontos do mapa, metadados e perfis.
+import { entryKey } from '../db.js';
 import { CATEGORIES, GROUPS, TRADES, categoryInfo } from './categories.js';
 import { invalidateSearch } from './search.js';
 import { streetKey } from './address.js';
@@ -113,8 +114,9 @@ function build(db) {
   });
   const catIdx = new Map(cats.map((c, i) => [c.key, i]));
 
-  const allYears = db.prepare('SELECT year, COUNT(*) n FROM records WHERE hidden = 0 AND year IS NOT NULL GROUP BY year ORDER BY year').all();
-  const located = db.prepare('SELECT COUNT(DISTINCT record_id) n FROM locations WHERE lat IS NOT NULL').get().n;
+  const allYears = db.prepare(`SELECT year, COUNT(DISTINCT ${entryKey()}) n FROM records WHERE hidden = 0 AND year IS NOT NULL GROUP BY year ORDER BY year`).all();
+  const located = db.prepare(`SELECT COUNT(DISTINCT ${entryKey('r')}) n FROM records r WHERE r.hidden = 0
+    AND EXISTS(SELECT 1 FROM locations l WHERE l.record_id = r.id AND l.lat IS NOT NULL)`).get().n;
 
   const ents = db.prepare('SELECT id, name, kind, slug FROM entities ORDER BY id').all();
   const entIdx = new Map(ents.map((e, i) => [e.id, i]));
@@ -155,7 +157,8 @@ function build(db) {
     years: allYears.map((y) => y.year),
     yearCounts: Object.fromEntries(allYears.map((y) => [y.year, y.n])),
     totals: {
-      records: db.prepare('SELECT COUNT(*) n FROM records WHERE hidden = 0').get().n,
+      records: db.prepare(`SELECT COUNT(DISTINCT ${entryKey()}) n FROM records WHERE hidden = 0`).get().n,
+      rows: db.prepare('SELECT COUNT(*) n FROM records WHERE hidden = 0').get().n,
       entities: ents.length,
       located,
       relationships: db.prepare("SELECT COUNT(*) n FROM relationships WHERE status = 'confirmada' OR (status = 'sugerida' AND confidence >= 0.6)").get().n,
@@ -235,7 +238,7 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
     return to ? buildProfile(db, to.new_id, { admin }) : null;
   }
   const { cov } = getCache(db);
-  const recs = db.prepare(`SELECT id, category, year, name, address, ad, reference, notes, orig_name, orig_address, orig_year, hidden
+  const recs = db.prepare(`SELECT id, category, year, name, address, ad, reference, notes, orig_name, orig_address, orig_year, hidden, ${entryKey()} AS entry
     FROM records WHERE entity_id = ? ${admin ? '' : 'AND hidden = 0'} ORDER BY year, category, id`).all(e.id);
   const locs = db.prepare(`SELECT l.*, s.name AS street_name, s.current_name, s.certainty FROM locations l
     LEFT JOIN streets s ON s.id = l.street_id WHERE l.record_id IN (SELECT id FROM records WHERE entity_id = ?) ORDER BY l.record_id, l.idx`).all(e.id);

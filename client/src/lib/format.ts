@@ -1,4 +1,4 @@
-import type { Kind } from './types';
+import type { Entry, Kind, RecordRow } from './types';
 
 export const KIND_LABEL: Record<Kind, string> = {
   pessoa: 'Pessoa',
@@ -43,4 +43,19 @@ export function fold(s: string) {
 export function initials(name: string) {
   const parts = name.replace(/^(dr\.?|m\.?\s?me|mme\.?|d\.)\s+/i, '').split(/[\s&,]+/).filter((p) => p.length > 2 || /^[A-Z]/.test(p));
   return ((parts[0]?.[0] || '') + (parts[parts.length - 1]?.[0] || '')).toUpperCase();
+}
+
+/** Junta as linhas que são o mesmo verbete do Almanak, transcrito em várias abas. */
+export function groupEntries(records: RecordRow[]): Entry[] {
+  const m = new Map<string, Entry>();
+  for (const r of records) {
+    const k = `${r.entry}|${r.year}|${r.name}|${r.address}`.toLowerCase().replace(/°/g, 'º');
+    const e = m.get(k);
+    if (!e) m.set(k, { ...r, lists: [r.categoryInfo] });
+    else {
+      if (!e.lists.some((c) => c.key === r.category)) e.lists.push(r.categoryInfo);
+      if (r.ad.length > e.ad.length) e.ad = r.ad;
+    }
+  }
+  return [...m.values()];
 }

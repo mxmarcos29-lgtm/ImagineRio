@@ -18,7 +18,7 @@ export interface Meta {
   groups: { key: string; label: string }[];
   years: number[];
   yearCounts: Record<string, number>;
-  totals: { records: number; entities: number; located: number; relationships: number };
+  totals: { records: number; rows: number; entities: number; located: number; relationships: number };
   updatedAt: string;
 }
 
@@ -91,7 +91,14 @@ export interface RecordRow {
   orig_address: string;
   orig_year: number | null;
   hidden: number;
+  /** verbete do Almanak (o mesmo em todas as abas em que foi transcrito) */
+  entry: string;
   locations: Location[];
+}
+
+/** Um verbete do Almanak e todas as listas em que ele foi transcrito. */
+export interface Entry extends RecordRow {
+  lists: Category[];
 }
 
 export interface Period {

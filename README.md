@@ -140,6 +140,9 @@ client/src/
 
 1. **Transcrição preservada.** Cada registro guarda o texto original (`orig_*`); correções ficam em
    campos separados e no histórico.
+2. **Verbetes.** O mesmo trecho do Almanak foi transcrito em várias abas de drogas. Nos totais cada verbete conta uma
+   vez (`entryKey` em `server/db.js`); os números por categoria seguem contando cada lista. No CSV, linhas do mesmo
+   verbete têm o mesmo `entry_id`.
 2. **Endereços.** Um campo pode citar vários lugares (“Consultorio Rua X, 32; reside no Andarahy”):
    cada parte vira uma localização com papel (consultório, residência, depósito…). Os nomes passam
    por uma chave fonética que junta grafias antigas (Cattete/Catete, Theresa/Thereza, d’/da…).

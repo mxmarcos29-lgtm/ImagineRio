@@ -3,7 +3,7 @@ import Spinner from './Spinner';
 import FavoriteButton from './FavoriteButton';
 import ProfessionLanes from './ProfessionLanes';
 import { IconArrowLeft, IconArrowRight, IconEye, IconEyeOff, IconLink, IconSwap, IconTarget, KindIcon } from './Icons';
-import { KIND_LABEL, PRECISION_LABEL, initials, plural, yearSpan } from '../lib/format';
+import { groupEntries, KIND_LABEL, PRECISION_LABEL, initials, plural, yearSpan } from '../lib/format';
 import type { Category, Profile } from '../lib/types';
 
 interface Props {
@@ -26,7 +26,7 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
   if (!profile) return <div className="side__body"><Spinner label="Carregando perfil…" inline /></div>;
 
   const p = profile;
-  const thisYear = p.records.filter((r) => r.year === year);
+  const thisYear = groupEntries(p.records.filter((r) => r.year === year));
   const ys = p.yearsActive;
   const prevY = [...ys].reverse().find((y) => y < year);
   const nextY = ys.find((y) => y > year);
@@ -64,7 +64,7 @@ export default function EntityPanel({ profile, error, year, onBack, onYear, onFo
         )}
         {thisYear.length ? thisYear.map((r) => (
           <div key={r.id} className="now">
-            <div className="now__cat" style={{ '--c': r.categoryInfo.color } as React.CSSProperties}>{r.categoryInfo.short}</div>
+            <div className="now__cats">{r.lists.map((c) => <span key={c.key} className="now__cat" style={{ '--c': c.color } as React.CSSProperties}>{c.short}</span>)}</div>
             <div className="now__addr">{r.address || 'Endereço não informado'}</div>
             {r.locations.length > 1 && (
               <ul className="now__parts">{r.locations.map((l) => <li key={l.idx}>{l.role ? <em>{l.role}: </em> : null}{l.text}</li>)}</ul>

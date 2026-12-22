@@ -7,8 +7,8 @@ import { IconFlag, IconLink, IconPin, IconSwap, KindIcon } from '../components/I
 import FavoriteButton from '../components/FavoriteButton';
 import ProfessionLanes from '../components/ProfessionLanes';
 import { getProfile } from '../lib/api';
-import { KIND_LABEL, PRECISION_LABEL, compactYears, plural, yearSpan } from '../lib/format';
-import type { Profile, ProfileEvent } from '../lib/types';
+import { groupEntries, KIND_LABEL, PRECISION_LABEL, compactYears, plural, yearSpan } from '../lib/format';
+import type { Entry, Profile, ProfileEvent } from '../lib/types';
 
 const EVENT_LABEL: Record<ProfileEvent['type'], string> = {
   inicio: 'Início',
@@ -48,8 +48,8 @@ export default function ProfilePage() {
   const color = p?.categories[0]?.color;
   const recordsByYear = useMemo(() => {
     if (!p) return [];
-    const m = new Map<number | string, Profile['records']>();
-    for (const r of p.records) {
+    const m = new Map<number | string, Entry[]>();
+    for (const r of groupEntries(p.records)) {
       const k = r.year ?? 's/ano';
       if (!m.has(k)) m.set(k, []);
       m.get(k)!.push(r);
@@ -200,15 +200,15 @@ export default function ProfilePage() {
 
       <section className="card" aria-labelledby="h-src">
         <h2 id="h-src">Registros no Almanak Laemmert</h2>
-        <p className="muted">{plural(p.records.length, 'registro', 'registros')}, exatamente como transcritos.</p>
+        <p className="muted">{plural(recordsByYear.reduce((n, [, rs]) => n + rs.length, 0), 'registro', 'registros')}. Quando o mesmo registro foi transcrito em mais de uma lista, ele aparece uma vez, com todas as listas.</p>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Ano</th><th>Categoria</th><th>Nome</th><th>Endereço</th><th>Fonte</th></tr></thead>
+            <thead><tr><th>Ano</th><th>Listas</th><th>Nome</th><th>Endereço</th><th>Fonte</th></tr></thead>
             <tbody>
               {visibleRecords.flatMap(([y, rs]) => rs.map((r, i) => (
                 <tr key={r.id}>
                   <td data-label="Ano">{i === 0 ? y : ''}</td>
-                  <td data-label="Categoria"><span className="dot" style={{ background: r.categoryInfo.color }} /> {r.categoryInfo.short}</td>
+                  <td data-label="Listas"><span className="lists">{r.lists.map((c) => <span key={c.key}><span className="dot" style={{ background: c.color }} /> {c.short}</span>)}</span></td>
                   <td data-label="Nome">{r.name}</td>
                   <td data-label="Endereço">{r.address}</td>
                   <td data-label="Fonte" className="muted">{r.reference}</td>

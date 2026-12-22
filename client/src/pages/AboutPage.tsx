@@ -30,10 +30,16 @@ export default function AboutPage() {
       <h2>A fonte</h2>
       <p>
         Os dados vêm do <em>Almanak Administrativo, Mercantil e Industrial da Corte e Província do Rio de Janeiro</em>, o
-        Almanak Laemmert, publicado anualmente a partir de 1844. Cada linha da planilha corresponde a uma entrada do
+        Almanak Laemmert, publicado anualmente a partir de 1844. Cada registro corresponde a uma entrada do
         Almanak em um ano, com nome, endereço, anúncio (quando houver) e a referência de página. As grafias originais foram
         mantidas — “Cattete”, “Rua d’Alfandega”, “pharmacia” — e podem ser consultadas em cada perfil.
       </p>
+      {t && t.rows > t.records && (
+        <p>
+          A planilha tem {t.rows.toLocaleString('pt-BR')} linhas, porque algumas entradas foram transcritas em mais de uma lista
+          (o mesmo comerciante em “Lojas de drogas” e em “Armazéns”, por exemplo). Nos totais, cada entrada conta uma vez.
+        </p>
+      )}
       <p>
         A transcrição é mais completa entre 1844 e 1875; a partir de 1876 apenas algumas categorias foram transcritas, por isso
         o número de registros cai bastante na linha do tempo. Isso reflete a planilha, não necessariamente a cidade.

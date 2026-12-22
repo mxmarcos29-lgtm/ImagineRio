@@ -157,6 +157,16 @@ function migrate(d) {
   if (!aud.has('undone_by')) d.exec('ALTER TABLE audit ADD COLUMN undone_by TEXT');
 }
 
+/**
+ * Identifica o verbete do Almanak a que uma linha da planilha pertence. O mesmo
+ * verbete foi transcrito em várias abas (lojas, armazéns, depósitos de drogas...)
+ * e deve ser contado uma vez. Usa a transcrição original, para que corrigir uma
+ * das linhas não crie um verbete a mais. Sem página, cada linha conta por si.
+ */
+export const entryKey = (r = 'records') => `CASE WHEN ${r}.reference GLOB '*p*[0-9]*' THEN
+  IFNULL(${r}.orig_year, '') || '|' || REPLACE(LOWER(${r}.orig_name), '°', 'º') || '|' || REPLACE(LOWER(${r}.orig_address), '°', 'º') || '|' || ${r}.reference
+  ELSE '#' || ${r}.id END`;
+
 let db;
 
 export function openDb(file = DB_PATH) {
