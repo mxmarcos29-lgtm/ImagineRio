@@ -68,7 +68,15 @@ export default function DataPage() {
 
       <section className="card" aria-labelledby="h-lic">
         <h2 id="h-lic">Condições de uso</h2>
-        <p>A equipe ainda não definiu uma licença para a transcrição. Até lá, cite o projeto e fale com a equipe antes de republicar o conjunto dos dados.</p>
+        <p>
+          Os dados transcritos e organizados pelo projeto estão sob a licença <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>.
+          Você pode copiar, adaptar e republicar, inclusive para fins comerciais, desde que cite o projeto, indique a licença e diga se fez alterações.
+        </p>
+        <CopyText label="Crédito para reuso" text={`Histórias Atlânticas: a saúde no Rio de Janeiro do século XIX (${location.origin}), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/`} />
+        <p>
+          As colunas de latitude e longitude são exceção: vêm em boa parte de traçados do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> e seguem a
+          licença <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Ao usá-las, credite também “© colaboradores do OpenStreetMap”.
+        </p>
       </section>
     </div>
   );

@@ -223,7 +223,7 @@ npm run db:init -- --force
 - `/comparar?a=1850&b=1870`: quem ficou, mudou de rua, entrou e saiu entre dois anos.
 - `/dados`: arquivos CSV e modelos de citação. Os arquivos saem de `/api/download/registros.csv` (também `perfis`, `vinculos` e `logradouros`; `?formato=excel` para o Excel em português). Linhas ocultas e notas internas nunca entram.
 
-A licença dos dados ainda não foi definida. Quando a equipe escolher, atualize “Condições de uso” em `client/src/pages/DataPage.tsx`.
+Os dados estão sob a licença CC BY 4.0; latitude, longitude e traçados das ruas seguem a ODbL do OpenStreetMap. Veja [LICENCA-DADOS.md](LICENCA-DADOS.md). O texto do site fica em “Condições de uso”, em `client/src/pages/DataPage.tsx`.
 
 ## Problemas conhecidos da transcrição
 
