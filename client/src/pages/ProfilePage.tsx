@@ -13,7 +13,7 @@ import type { Profile, ProfileEvent } from '../lib/types';
 const EVENT_LABEL: Record<ProfileEvent['type'], string> = {
   inicio: 'Início',
   categoria: 'Nova lista',
-  profissao: 'Mudança de atividade',
+  profissao: 'Mudança de ofício',
   mudanca: 'Mudança',
   ausencia: 'Ausência',
   vinculo: 'Vínculo',
@@ -91,7 +91,7 @@ export default function ProfilePage() {
         <div><dt>Endereços</dt><dd>{p.periods.length}</dd></div>
         <div><dt>Mudanças</dt><dd>{moves}</dd></div>
         <div><dt>Vínculos</dt><dd>{p.relationships.length}</dd></div>
-        <div><dt>Mudanças de atividade</dt><dd>{p.professions.changes.filter((c) => c.real).length}</dd></div>
+        <div><dt>Mudanças de ofício</dt><dd>{p.professions.changes.filter((c) => c.real).length}</dd></div>
       </dl>
       {p.entity.notes && <p className="profile__notes">{p.entity.notes}</p>}
 
@@ -137,7 +137,7 @@ export default function ProfilePage() {
       {p.professions.spans.length > 0 && p.firstYear && (
         <section className="card" aria-labelledby="h-prof">
           <h2 id="h-prof">Atividades ao longo do tempo</h2>
-          <p className="muted small">Em que listas do Almanak este registro aparece a cada ano. Mudanças de atividade ficam destacadas abaixo.</p>
+          <p className="muted small">Em que listas do Almanak este registro aparece a cada ano. As mudanças de ofício ficam destacadas; trocar só de lista (de loja para armazém de drogas, por exemplo) não conta como mudança.</p>
           <ProfessionLanes spans={p.professions.spans} from={p.firstYear} to={p.lastYear!} />
           {p.professions.changes.length > 0 && (
             <ul className="changes">

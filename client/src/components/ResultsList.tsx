@@ -57,7 +57,7 @@ export function ResultCard({ it, categories, onSelect, onHover }: { it: ResultIt
         {(it.moved || it.profession) && (
           <div className="rcard__badges">
             {it.moved && <span className="badge-soft badge-soft--orange"><IconMove width={12} height={12} /> mudou de endereço</span>}
-            {it.profession && <span className="badge-soft badge-soft--teal"><IconSwap width={12} height={12} /> mudou de atividade</span>}
+            {it.profession && <span className="badge-soft badge-soft--teal"><IconSwap width={12} height={12} /> mudou de ofício</span>}
           </div>
         )}
       </div>

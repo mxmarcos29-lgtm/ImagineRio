@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { ensureAdmin, TEST_MODE } from './lib/auth.js';
 import { scheduleBackups } from './lib/backup.js';
-import { initializeDatabase } from './lib/init.js';
+import { initializeDatabase, upgradeDatabase } from './lib/init.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
 import accountRoutes from './routes/account.js';
@@ -21,6 +21,7 @@ if (db.prepare('SELECT COUNT(*) n FROM records').get().n === 0) {
   console.info('Banco vazio: importando a planilha (isso leva alguns segundos)...');
   initializeDatabase(db);
 }
+upgradeDatabase(db);
 ensureAdmin();
 scheduleBackups();
 

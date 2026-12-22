@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseAddress, streetKey } from '../lib/address.js';
 import { nameKey, compatibleNames, significantTokens, similarity } from '../lib/text.js';
+import { professionTimeline } from '../lib/profile.js';
 import { firmParts, isFirmName, detectKind } from '../lib/analysis.js';
 
 test('grafias antigas da mesma rua geram a mesma chave', () => {
@@ -51,4 +52,27 @@ test('firmas e seus sócios', () => {
   assert.equal(firmParts('Viuva Peixoto & Diniz').parts[0].widow, true);
   assert.equal(detectKind('Casa de Saude de S. Sebastião', 'Consultorios'), 'instituicao');
   assert.equal(detectKind('Balsamo Homogeneo de Garbazza', 'Depósito de Drogas'), 'produto');
+});
+
+test('bairro citado, segundo número e residência no mesmo campo', () => {
+  const f = (a) => parseAddress(a).map((p) => [p.key, p.number, p.region]);
+  assert.deepEqual(f('Rua do Principe, n.º 5(Cattete)'), [['rua prinsipe', 5, 'catete']]);
+  assert.deepEqual(f('Rua do Cattete, n.º 9'), [['rua catete', 9, null]]);
+  assert.deepEqual(f('Rua da Quitanda, n.° 61, e Nictheroy, Rua da Praia, n.° 36').map((x) => x[2]), [null, 'niteroi']);
+  assert.deepEqual(f("Rua do Principe, n.º 2, Nictheroy, e Rua d'Alfandega, n.º 8").map((x) => x[2]), ['niteroi', null]);
+  assert.deepEqual(f("Rua d'El Rei em Nictheroy").map((x) => x[2]), ['niteroi']);
+  assert.deepEqual(f('Rua do Areal, n.º 3, reside em Nicther.').map((x) => x[2]), [null, 'niteroi']);
+  assert.deepEqual(f('Rua das Violas, n.° 16 e 61').map((x) => x[1]), [16, 61]);
+  assert.deepEqual(f('Rua do Carmo, n.º 57, 1.º andar').map((x) => x[1]), [57]);
+  assert.deepEqual(f('Rua do Carmo, n.º 57, das 8 e 10 horas').map((x) => x[1]), [57]);
+});
+
+test('só a troca de ofício conta como mudança de profissão', () => {
+  const all = (cats) => new Map(cats.map((c) => [c, new Map([1859, 1860, 1861, 1862, 1863, 1864, 1865].map((y) => [y, 1]))]));
+  const cov = all(['Barbeiros', 'Dentistas', 'Lojas de drogas', 'Armazém', 'Boticário']);
+  const run = (o) => professionTimeline(new Map(Object.entries(o).map(([y, c]) => [Number(y), new Set(c)])), cov).changes.filter((c) => c.real).map((c) => c.year);
+  assert.deepEqual(run({ 1860: ['Barbeiros'], 1861: ['Dentistas'] }), [1861]);
+  assert.deepEqual(run({ 1860: ['Lojas de drogas'], 1861: ['Armazém'] }), []);
+  assert.deepEqual(run({ 1860: ['Boticário', 'Armazém'], 1861: ['Armazém'], 1862: ['Boticário', 'Armazém'] }), [], 'ausência curta');
+  assert.deepEqual(run({ 1860: ['Boticário', 'Armazém'], 1861: ['Armazém'], 1862: ['Armazém'], 1863: ['Armazém'], 1864: ['Boticário', 'Armazém'] }), [1861, 1864]);
 });

@@ -7,6 +7,7 @@
 
 import { nameKey, nameTokens, significantTokens, similarity, compatibleNames, slugify, stripAccents } from './text.js';
 import { now } from '../db.js';
+import { categoryInfo } from './categories.js';
 
 const EMPTY_NAME = /^\s*\**\s*$/;
 
@@ -447,6 +448,54 @@ export function analyze(db) {
       sug(`ano:${gk}`, 'ano', title, { records: g.records, field: 'year', from: g.from, to: g.to, category: g.category }, conf);
     }
 
+    // --- linhas repetidas: mesma lista, ano, perfil e endereço
+    const rows = db.prepare(`SELECT r.id, r.year, r.category, r.name, r.address, r.ad, r.entity_id,
+        (SELECT GROUP_CONCAT(k, '|') FROM (SELECT IFNULL(l.street_id, l.street_key) || ':' || IFNULL(l.number, '') || l.suffix || ':' || IFNULL(l.complement, '') k
+          FROM locations l WHERE l.record_id = r.id ORDER BY l.idx)) place
+      FROM records r WHERE r.hidden = 0 AND r.year IS NOT NULL ORDER BY r.id`).all();
+    const reps = new Map();
+    for (const r of rows) {
+      const k = `${r.category}|${r.year}|${r.entity_id}|${r.place || r.address}`;
+      if (!reps.has(k)) reps.set(k, []);
+      reps.get(k).push(r);
+    }
+    for (const g of reps.values()) {
+      if (g.length < 2) continue;
+      const exact = g.every((r) => r.name === g[0].name && r.address === g[0].address && r.ad === g[0].ad);
+      // fica a linha com o anúncio mais completo
+      const keep = [...g].sort((a, b) => b.ad.length - a.ad.length || a.id - b.id)[0];
+      sug(`rep:${g.map((r) => r.id).join(',')}`, 'repetido', `“${keep.name}” aparece ${g.length} vezes em ${keep.category} de ${keep.year}, no mesmo endereço`,
+        { records: g.map((r) => r.id), keep: keep.id, exact }, exact ? 0.95 : 0.75);
+    }
+
+    // --- lista inteira copiada na aba de outro ofício (mesmos nomes, endereços e página)
+    const entry = new Map();
+    const size = new Map();
+    for (const r of db.prepare('SELECT id, year, category, name, address, reference FROM records WHERE hidden = 0 AND year IS NOT NULL').all()) {
+      const lk = `${r.category}|${r.year}`;
+      size.set(lk, (size.get(lk) || 0) + 1);
+      const page = r.reference.match(/p\.?\s*(\d+)/)?.[1];
+      if (!page) continue;
+      const k = `${r.year}|${page}|${r.name}|${r.address}`;
+      if (!entry.has(k)) entry.set(k, []);
+      entry.get(k).push(r);
+    }
+    const copies = new Map();
+    for (const g of entry.values()) {
+      for (const x of g) for (const y of g) {
+        if (categoryInfo(x.category).trade === categoryInfo(y.category).trade) continue;
+        const k = `${x.year}|${x.category}|${y.category}`;
+        if (!copies.has(k)) copies.set(k, { small: x, big: y, ids: [] });
+        copies.get(k).ids.push(x.id);
+      }
+    }
+    for (const [k, { small, big, ids }] of copies) {
+      const [ns, nb] = [small, big].map((r) => size.get(`${r.category}|${r.year}`));
+      if (ids.length < 3 || ids.length < ns * 0.8 || ns >= nb) continue;
+      sug(`copia:${k}`, 'repetido', `${ids.length} registros de ${small.category} de ${small.year} são iguais aos de ${big.category}, na mesma página do Almanak`,
+        { records: ids, hide: ids, other: big.category }, 0.9);
+    }
+
     // --- logradouros com grafia suspeita (casados por aproximação)
     const fuzzy = db.prepare(`SELECT street_key, street_id, MIN(street_text) AS txt, COUNT(*) AS n FROM locations
       WHERE match = 'aproximado' GROUP BY street_key, street_id`).all();
@@ -485,7 +534,7 @@ export function analyze(db) {
     for (const r of autoRels) if (!relKeys.has(r.key)) delR.run(r.id);
 
     // --- remove sugestões pendentes que deixaram de valer
-    const pend = db.prepare("SELECT id, key FROM suggestions WHERE status = 'pendente' AND type IN ('duplicata','ano','logradouro','vinculo')").all();
+    const pend = db.prepare("SELECT id, key FROM suggestions WHERE status = 'pendente' AND type IN ('duplicata','ano','logradouro','vinculo','repetido')").all();
     const delS = db.prepare('DELETE FROM suggestions WHERE id = ?');
     for (const s of pend) if (!generated.has(s.key)) delS.run(s.id);
     db.exec('COMMIT');

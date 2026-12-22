@@ -16,7 +16,7 @@ interface Sugg {
   payload: Record<string, unknown>;
   a?: EntSum | null; b?: EntSum | null;
   relationship?: { id: number; type: string; start_year: number | null; end_year: number | null; evidence: string; a: EntSum; b: EntSum; labelA: string };
-  records?: { id: number; year: number | null; category: string; name: string; address: string; reference: string }[];
+  records?: { id: number; year: number | null; category: string; name: string; address: string; ad: string; reference: string }[];
   street?: { id: string; name: string; current_name: string };
   examples?: { id: number; year: number; name: string; address: string }[];
   entity?: EntSum;
@@ -57,7 +57,7 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
   const { toast, changed } = useAdmin();
   const [busy, setBusy] = useState(false);
   const p = s.payload as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-  const [keep, setKeep] = useState<number>(p.a as number);
+  const [keep, setKeep] = useState<number>((p.a ?? p.keep) as number);
   const [name, setName] = useState('');
   const [start, setStart] = useState<string>(String(s.relationship?.start_year ?? ''));
   const [end, setEnd] = useState<string>(String(s.relationship?.end_year ?? ''));
@@ -140,6 +140,25 @@ function SuggestionCard({ s, selected, onToggle, onDone, streets }: { s: Sugg; s
         <label>Novo ano <input type="number" className="year-input" value={value} onChange={(e) => setValue(e.target.value)} /></label>
         <button className="btn btn--primary" disabled={busy} onClick={() => act('approve', { value })}><IconCheck width={16} /> Corrigir {(s.records || []).length > 1 ? `os ${(p.records as number[]).length} registros` : 'o registro'}</button>
         <button className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> Manter como está</button>
+      </div>
+    );
+  } else if (s.type === 'repetido') {
+    const copied = !!p.hide; // lista inteira copiada: oculta todas
+    body = (
+      <table className="mini">
+        <thead><tr><th>{copied ? '' : 'Manter'}</th><th>Nome</th><th>Endereço</th><th>Anúncio</th><th>Referência</th></tr></thead>
+        <tbody>{(s.records || []).map((r) => (
+          <tr key={r.id}>
+            <td>{!copied && <input type="radio" name={`keep-${s.id}`} aria-label={`Manter ${r.name}`} disabled={!pending} checked={keep === r.id} onChange={() => setKeep(r.id)} />}</td>
+            <td>{r.name}</td><td>{r.address}</td><td>{r.ad}</td><td>{r.reference}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    );
+    actions = pending && (
+      <div className="sugg__form">
+        <button className="btn btn--primary" disabled={busy} onClick={() => act('approve', copied ? {} : { keep })}><IconCheck width={16} /> {copied ? 'Ocultar estas cópias' : 'Ocultar as repetidas'}</button>
+        <button className="btn" disabled={busy} onClick={() => act('reject')}><IconX width={16} /> São registros distintos</button>
       </div>
     );
   } else if (s.type === 'logradouro') {

@@ -102,6 +102,7 @@ test('cada ação da administração pode ser desfeita', async () => {
     ['POST', '/admin/streets/rua-direita/aliases', { label: 'Rua Torta' }],
     ['POST', `/admin/suggestions/${pend('ano')}/approve`, {}],
     ['POST', `/admin/suggestions/${pend('logradouro')}/reject`, {}],
+    ['POST', `/admin/suggestions/${pend('repetido')}/approve`, {}],
     ['POST', `/admin/suggestions/${pend('vinculo')}/approve`, { relType: 'outro' }],
   ];
   const old = snapshot();

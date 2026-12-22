@@ -83,9 +83,9 @@ function enrich(db, s) {
   } else if (s.type === 'vinculo') {
     const r = db.prepare('SELECT * FROM relationships WHERE id = ?').get(p.relationship);
     if (r) out.relationship = { ...r, a: entitySummary(db, r.a_id), b: entitySummary(db, r.b_id), labelA: relLabel(r.type, 'a') };
-  } else if (s.type === 'ano') {
+  } else if (s.type === 'ano' || s.type === 'repetido') {
     const ids = p.records || (p.record ? [p.record] : []);
-    out.records = ids.slice(0, 50).map((id) => db.prepare('SELECT id, year, category, name, address, reference FROM records WHERE id = ?').get(id)).filter(Boolean);
+    out.records = ids.slice(0, 50).map((id) => db.prepare('SELECT id, year, category, name, address, ad, reference FROM records WHERE id = ?').get(id)).filter(Boolean);
   } else if (s.type === 'logradouro') {
     out.street = db.prepare('SELECT id, name, current_name FROM streets WHERE id = ?').get(p.street_id);
     out.examples = db.prepare(`SELECT r.id, r.year, r.name, r.address FROM locations l JOIN records r ON r.id = l.record_id WHERE l.street_key = ? LIMIT 8`).all(p.street_key);
@@ -149,6 +149,16 @@ function applySuggestion(db, s, body, user) {
       for (const id of ids) upd.run(to, now(), id);
       audit(user, 'corrigir ano', `registros:${ids.length}`, { de: p.from, para: to, registros: ids });
       resolution = `ano alterado para ${to}`;
+      break;
+    }
+    case 'repetido': {
+      const keep = p.hide ? null : Number(body.keep) || p.keep;
+      if (!p.hide && !p.records.includes(keep)) throw new Error('Escolha uma das linhas do grupo.');
+      const hide = p.hide || p.records.filter((id) => id !== keep);
+      const upd = db.prepare('UPDATE records SET hidden = 1, updated_at = ? WHERE id = ?');
+      for (const id of hide) upd.run(now(), id);
+      audit(user, 'ocultar repetidas', keep ? `registro:${keep}` : `registros:${hide.length}`, { mantida: keep, ocultas: hide });
+      resolution = `${hide.length} linha(s) repetida(s) oculta(s)`;
       break;
     }
     case 'logradouro': {
@@ -234,7 +244,8 @@ router.get('/records', (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(200, Number(req.query.limit) || 50);
   let rows = db.prepare(`SELECT r.*, e.name entity_name, e.slug entity_slug,
-      (SELECT COUNT(*) FROM locations l WHERE l.record_id = r.id AND l.lat IS NULL) unlocated
+      (SELECT COUNT(*) FROM locations l WHERE l.record_id = r.id AND l.lat IS NULL) unlocated,
+      EXISTS(SELECT 1 FROM locations l WHERE l.record_id = r.id AND l.match = 'ambiguo') ambiguous
     FROM records r LEFT JOIN entities e ON e.id = r.entity_id
     WHERE 1=1 ${cat ? 'AND r.category = ?' : ''} ${year ? 'AND r.year = ?' : ''} ORDER BY r.year, r.category, r.name`).all(...[cat, year].filter((x) => x != null));
   if (q) {
@@ -243,6 +254,7 @@ router.get('/records', (req, res) => {
   }
   if (filter === 'editados') rows = rows.filter((r) => r.name !== r.orig_name || r.address !== r.orig_address || (r.year ?? 0) !== (r.orig_year ?? 0));
   if (filter === 'ocultos') rows = rows.filter((r) => r.hidden);
+  if (filter === 'ambigua') rows = rows.filter((r) => r.ambiguous);
   if (filter === 'sem-local') rows = rows.filter((r) => r.unlocated > 0 || !r.address);
   res.json({ total: rows.length, page, items: rows.slice((page - 1) * limit, page * limit) });
 });

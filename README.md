@@ -16,9 +16,9 @@ entradas do **Almanak Laemmert** de 1844 a 1889.
   enquadra a trajetória inteira.
 - **Agrupamentos**: clicar num círculo numerado destaca o grupo em laranja e lista no painel quem está
   ali; registros no mesmo endereço também se abrem em leque no mapa.
-- **Mudanças de profissão**: o histórico mostra quando alguém passa a atuar em outra área ou deixa de
-  constar numa lista (ex.: barbeiro → dentista), com faixas de atividades por ano. Ausências em anos em que
-  a lista nem foi transcrita não contam como mudança.
+- **Mudanças de profissão**: o histórico mostra quando alguém troca de ofício (ex.: barbeiro → dentista),
+  com faixas de atividades por ano. Trocar só de lista dentro do mesmo ofício (loja → armazém de drogas), ausências
+  de até dois anos e anos sem transcrição não contam. O ofício de cada lista está em `server/lib/categories.js`.
 - **Contas de usuário e favoritos**: qualquer pessoa cria conta (e-mail e senha), favorita pessoas, firmas
   e ruas, escreve anotações e filtra o mapa pelos favoritos (`/conta`).
 - **Páginas de lugares** (`/local/:id`): quem esteve em cada rua, quando e em que número.
@@ -156,6 +156,11 @@ client/src/
 6. **Sugestões.** Duplicatas (grafia parecida, nome abreviado compatível, endereço em comum), vínculos,
    grafias de rua suspeitas e anos que divergem da referência vão para a fila de revisão. Nada é
    mesclado sem aprovação. Rejeições ficam registradas e não voltam numa reanálise.
+
+### Mudou a regra de leitura dos dados?
+
+Aumente `DATA_VERSION` em `server/lib/init.js`: ao abrir, o servidor faz uma cópia do banco, inclui as ruas novas
+do dicionário e recalcula posições e sugestões, preservando as correções da equipe.
 
 ## Mapas históricos
 

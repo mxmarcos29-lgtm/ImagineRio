@@ -185,7 +185,7 @@ export default function LandingPage() {
           <div className="fcard">
             <div className="fcard__demo"><span className="mini-badge"><IconSwap width={14} /> Barbeiro → Dentista</span></div>
             <h3>Mudanças de profissão</h3>
-            <p>O histórico mostra quando alguém passa a atuar em outra área ou deixa de constar em uma categoria.</p>
+            <p>O histórico mostra quando alguém troca de ofício, sem confundir isso com as reclassificações do próprio Almanak.</p>
           </div>
           <div className="fcard fcard--wide">
             <div className="fcard__text">

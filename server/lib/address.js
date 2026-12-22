@@ -126,6 +126,36 @@ function stripPlaceLead(seg) {
   return toks.join(' ');
 }
 
+const NITEROI_RE = /\bNi(?:ct|cht)[a-z]*/i;
+// "Nictheroy" escrito antes da rua a que se refere: "e Nictheroy, Rua da Praia, n.º 36"
+const NITEROI_LEAD_RE = /(?:^|\be\s+|\bem\s+)Ni(?:ct|cht)[a-z]*\W*$/i;
+
+/** Lugar citado junto ao nome da rua, que desfaz homônimos ("Rua do Principe, 5 (Cattete)"). */
+function detectRegion(text) {
+  if (NITEROI_RE.test(text)) return 'niteroi';
+  if (/\bCat(?:t?ete)?\b/i.test(text)) return 'catete';
+  if (/\bCaj/i.test(text)) return 'cajueiros';
+  return null;
+}
+
+// Segundo número do mesmo endereço: "n.º 85 e 87", "17 B, 17 A e 19".
+// Não confundir com "57, 1º andar" nem com horários ("das 8 e 10 horas").
+const NEXT_NUMBER_RE = /^\s*[A-Z]{0,2}\s*(?:,|e|-)\s*(?:n\.?\s*[º°]?\s*)?(\d{1,4})(?!\d|\s*\.?\s*[ºª°]|\s*(?:andar|horas|[áàa]s|d[ae])\b)(?:\s*([A-Z])(?![a-zA-Z]))?/;
+function extraNumbers(part, seg) {
+  const first = seg.match(NUMBER_RE);
+  if (!first || /horas/i.test(seg)) return [];
+  let rest = seg.slice(first.index + first[0].length);
+  const out = [];
+  let m;
+  while ((m = rest.match(NEXT_NUMBER_RE)) && out.length < 4) {
+    const number = Number(m[1]);
+    const suffix = m[2] || '';
+    if (![part, ...out].some((p) => p.number === number && p.suffix === suffix)) out.push({ ...part, text: `${part.street}, n.º ${number}${suffix && ` ${suffix}`}`, number, suffix, complement: '' });
+    rest = rest.slice(m[0].length);
+  }
+  return out;
+}
+
 function makePart(seg, ctx, place) {
   const name = cutStreetName(place ? stripPlaceLead(seg) : seg);
   if (!name || name.length < 3) return null;
@@ -140,6 +170,7 @@ function makePart(seg, ctx, place) {
     role: detectRole(ctx || '') || (place ? detectRole(seg) : null),
     complement,
     place,
+    region: NITEROI_RE.test(seg) ? 'niteroi' : detectRegion(place ? seg : seg.replace(name, ' ')),
   };
 }
 
@@ -159,13 +190,28 @@ export function parseAddress(raw = '') {
       if (p) parts.push(p);
       continue;
     }
+    // "S. Domingos (Nictheroy), e Rua de S. José": o lugar vem antes da primeira rua
+    const lead = clause.slice(0, starts[0]);
+    if (NITEROI_RE.test(lead) && !NITEROI_LEAD_RE.test(lead)) {
+      const p = makePart(lead.replace(/,?\s*e\s*$/, ''), lead, true);
+      if (p) parts.push(p);
+    }
     // Texto antes do primeiro logradouro (ex.: "Consultorio", "reside na")
     for (let i = 0; i < starts.length; i++) {
-      const seg = clause.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : undefined);
+      let seg = clause.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : undefined);
+      if (i + 1 < starts.length) seg = seg.replace(NITEROI_LEAD_RE, '');
+      // "Rua do Areal, C, reside em Nictheroy": a residência é outro lugar
+      const home = seg.match(/[,.\s(]+((?:reside|mora)\s+(?:em|no|na)\s+[A-ZÀ-Ú].*)$/i);
+      if (home) seg = seg.slice(0, home.index);
       const before = clause.slice(i === 0 ? 0 : starts[i - 1], starts[i]);
       const ctx = i === 0 ? before : before.split(/,\s*e\s|\.\s/).pop();
       const p = makePart(seg, ctx, false);
-      if (p) parts.push(p);
+      if (p) {
+        if (NITEROI_LEAD_RE.test(before.slice(i === 0 ? 0 : 1))) p.region = 'niteroi';
+        parts.push(p, ...extraNumbers(p, seg));
+      }
+      const h = home && makePart(home[1], home[1], true);
+      if (h) parts.push(h);
     }
   }
   return parts.filter((p) => !/^(e|em|no|na)$/i.test(p.street));

@@ -101,7 +101,7 @@ export default function FiltersPanel(p: Props) {
         <h3>Mostrar</h3>
         <Switch label="Setas de mudança de endereço" hint="do endereço anterior para o deste ano" checked={p.toggles.moves} onChange={(v) => p.onToggle('moves', v)} />
         <Switch label="Só quem mudou de endereço" hint={`${p.movesCount} em ${p.year}`} checked={p.toggles.onlyMovers} onChange={(v) => p.onToggle('onlyMovers', v)} />
-        <Switch label="Só quem mudou de atividade" hint={`${p.professionCount} em ${p.year}`} checked={p.toggles.onlyProfession} onChange={(v) => p.onToggle('onlyProfession', v)} />
+        <Switch label="Só quem mudou de ofício" hint={`${p.professionCount} em ${p.year}`} checked={p.toggles.onlyProfession} onChange={(v) => p.onToggle('onlyProfession', v)} />
         <Switch label="Só meus favoritos" hint={p.loggedIn ? undefined : 'entre na sua conta para usar'} disabled={!p.loggedIn} checked={p.toggles.onlyFavorites} onChange={(v) => p.onToggle('onlyFavorites', v)} />
         <Switch label="Agrupar pins próximos" checked={p.toggles.cluster} onChange={(v) => p.onToggle('cluster', v)} />
         <Switch label="Ruas com os nomes da época" hint="traçado provisório" checked={p.toggles.streets} onChange={(v) => p.onToggle('streets', v)} />

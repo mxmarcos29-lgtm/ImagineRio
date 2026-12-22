@@ -25,11 +25,11 @@ export interface Meta {
 /** [ano, índiceEntidade, índiceCategoria, lat, lng, idRegistro, flags, índiceRua] */
 export type RawPoint = [number, number, number, number, number, number, number, number];
 
-/** [ano, catsAdicionadas, catsRemovidas] (índices de categoria) */
-export type ProfessionChange = [number, number[], number[]];
+/** [ano] de uma mudança de ofício */
+export type ProfessionChange = [number];
 
 export interface PointsData {
-  /** [id, nome, tipo, slug, mudanças de atividade | 0] */
+  /** [id, nome, tipo, slug, mudanças de ofício | 0] */
   entities: [number, string, Kind, string, ProfessionChange[] | 0][];
   /** [id, nome antigo, nome atual] */
   streets: [string, string, string][];

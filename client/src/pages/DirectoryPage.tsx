@@ -78,7 +78,7 @@ export default function DirectoryPage() {
           </select>
         </label>
         <label className="toggle toggle--inline">
-          <span className="toggle__text">Só quem mudou de atividade</span>
+          <span className="toggle__text">Só quem mudou de ofício</span>
           <input type="checkbox" role="switch" checked={changed} onChange={(e) => set({ mudou: e.target.checked ? '1' : '', pagina: '' })} />
           <span className="toggle__track" aria-hidden="true"><span /></span>
         </label>
@@ -96,7 +96,7 @@ export default function DirectoryPage() {
                 <span className="dir__meta">
                   <span className="dir__years">{yearSpan(e.firstYear, e.lastYear)}</span>
                   <span className="dir__cats">{e.categories.map((c) => c.short).join(' · ')}</span>
-                  {!!e.professionChanges && <span className="badge-soft badge-soft--teal"><IconSwap width={11} height={11} /> mudou de atividade</span>}
+                  {!!e.professionChanges && <span className="badge-soft badge-soft--teal"><IconSwap width={11} height={11} /> mudou de ofício</span>}
                 </span>
                 <span className="dir__fav"><FavoriteButton kind="entity" id={e.id} /></span>
               </Link>

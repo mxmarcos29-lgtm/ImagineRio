@@ -2571,5 +2571,43 @@
   "aliases": [
    "Rua do Aqueducto"
   ]
+ },
+ {
+  "id": "rua-do-principe-catete",
+  "nome": "Rua do Príncipe (Catete)",
+  "atual": "Rua Silveira Martins (provável)",
+  "certeza": "baixa",
+  "geom": [
+   [
+    -22.9252,
+    -43.1742
+   ],
+   [
+    -22.9262,
+    -43.1788
+   ]
+  ],
+  "aliases": [
+   "Rua do Principe do Cattete"
+  ]
+ },
+ {
+  "id": "rua-da-princesa-catete",
+  "nome": "Rua da Princesa (Catete)",
+  "atual": "Rua Correia Dutra (provável)",
+  "certeza": "baixa",
+  "geom": [
+   [
+    -22.9272,
+    -43.1745
+   ],
+   [
+    -22.9282,
+    -43.1785
+   ]
+  ],
+  "aliases": [
+   "Rua da Princeza do Cattete"
+  ]
  }
 ]

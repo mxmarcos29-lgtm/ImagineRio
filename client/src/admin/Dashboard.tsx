@@ -23,6 +23,7 @@ export const TYPE_INFO: Record<string, { label: string; help: string }> = {
   vinculo: { label: 'Vínculos e parcerias', help: 'Sociedades, sucessões e reorganizações de firmas detectadas automaticamente.' },
   logradouro: { label: 'Grafias de logradouro', help: 'Nomes de rua com erro de digitação associados por aproximação.' },
   ano: { label: 'Anos divergentes', help: 'Ano do registro diferente do ano citado na referência do Almanak.' },
+  repetido: { label: 'Linhas repetidas', help: 'A mesma pessoa, na mesma lista, ano e endereço, em mais de uma linha da planilha. As repetidas são ocultadas, não apagadas.' },
   relato: { label: 'Relatos de visitantes', help: 'Correções enviadas pelo formulário público.' },
 };
 

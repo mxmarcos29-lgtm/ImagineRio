@@ -124,6 +124,7 @@ export default function Records() {
           <option value="">Todos</option>
           <option value="editados">Corrigidos</option>
           <option value="sem-local">Sem localização</option>
+          <option value="ambigua">Rua incerta (homônimas)</option>
           <option value="ocultos">Ocultos</option>
         </select>
       </div>

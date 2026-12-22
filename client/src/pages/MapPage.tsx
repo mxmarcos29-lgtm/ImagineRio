@@ -429,7 +429,7 @@ export default function MapPage() {
   const chips = [
     ...data.meta.groups.map((g) => ({ key: g.key, label: g.label, on: groupActive(g.key), act: () => onlyGroup(g.key), icon: null as React.ReactNode })),
     { key: 'mov', label: 'Mudaram de endereço', on: toggles.onlyMovers, act: () => setToggle('onlyMovers', !toggles.onlyMovers), icon: <IconMove width={14} /> },
-    { key: 'prof', label: 'Mudaram de atividade', on: toggles.onlyProfession, act: () => setToggle('onlyProfession', !toggles.onlyProfession), icon: <IconSwap width={14} /> },
+    { key: 'prof', label: 'Mudaram de ofício', on: toggles.onlyProfession, act: () => setToggle('onlyProfession', !toggles.onlyProfession), icon: <IconSwap width={14} /> },
     ...(user ? [{ key: 'fav', label: 'Favoritos', on: toggles.onlyFavorites, act: () => setToggle('onlyFavorites', !toggles.onlyFavorites), icon: <IconHeart width={14} /> }] : []),
   ];
 

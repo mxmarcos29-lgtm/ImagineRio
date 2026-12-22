@@ -7,6 +7,31 @@ import { hashString, levenshtein } from './text.js';
 
 const COS_LAT = Math.cos((-22.9 * Math.PI) / 180);
 
+/** Lugares representados por um único ponto, qualquer que seja a rua citada. */
+export const AREA_IDS = new Set(['niteroi', 'sao-domingos-niteroi']);
+
+// Ruas homônimas: o lugar citado no endereço decide qual é. Sem indicação, vale
+// a primeira (a mais citada), marcada como incerta.
+const HOMONYMS = [
+  { cajueiros: 'rua-do-principe-cajueiros', catete: 'rua-do-principe-catete' },
+  { cajueiros: 'rua-da-princesa-cajueiros', catete: 'rua-da-princesa-catete' },
+];
+
+/** Ajusta o logradouro encontrado conforme o lugar citado no endereço. */
+function resolveRegion(part, m, gaz, sameEntityRegion) {
+  if (part.region === 'niteroi') {
+    const id = /domingos/.test(part.key) ? 'sao-domingos-niteroi' : 'niteroi';
+    return gaz.streets.has(id) ? { streetId: id, match: 'exato' } : m;
+  }
+  const h = m && HOMONYMS.find((x) => x.cajueiros === m.streetId);
+  // "Rua do Senador Pompeu" e "...dos Cajueiros" já dizem qual é
+  if (!h || !/^(rua )?prins(ipe|esa)$/.test(part.key)) return m;
+  const region = (h[part.region] && part.region) || sameEntityRegion();
+  if (region === 'niteroi') return gaz.streets.has('niteroi') ? { streetId: 'niteroi', match: 'exato' } : m;
+  if (!region) return { ...m, match: 'ambiguo' };
+  return gaz.streets.has(h[region]) ? { streetId: h[region], match: 'exato' } : m;
+}
+
 export function loadGazetteer(db) {
   const streets = new Map();
   for (const s of db.prepare('SELECT * FROM streets').all()) {
@@ -134,10 +159,22 @@ export function rebuildLocations(db, recordIds = null) {
 
   // 1ª passada: interpretar e casar logradouros
   const parsed = [];
+  const siblings = db.prepare('SELECT address FROM records WHERE entity_id = ? AND id != ?');
+  // a mesma pessoa, na mesma rua, em outro ano pode ter o bairro anotado
+  const regionOf = (r, p) => {
+    if (!r.entity_id) return null;
+    const votes = new Map();
+    for (const s of siblings.all(r.entity_id, r.id)) {
+      for (const q of parseAddress(s.address)) {
+        if (q.region && q.key === p.key) votes.set(q.region, (votes.get(q.region) || 0) + (q.number === p.number ? 10 : 1));
+      }
+    }
+    return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  };
   for (const r of records) {
     const parts = parseAddress(r.address);
     parts.forEach((p, idx) => {
-      const m = matchStreet(p.key, gaz);
+      const m = resolveRegion(p, matchStreet(p.key, gaz), gaz, () => regionOf(r, p));
       parsed.push({ record: r, idx, part: p, m });
     });
   }
@@ -183,7 +220,7 @@ export function rebuildLocations(db, recordIds = null) {
         pos = placeOnStreet(st, n, `${r.entity_id}:${m.streetId}:${p.number}`, rng);
       }
       ins.run(r.id, x.idx, p.text, p.street, p.key, m?.streetId ?? null, p.number, p.suffix || '', p.role, p.complement || '',
-        pos?.lat ?? null, pos?.lng ?? null, pos?.precision ?? null, m?.match ?? null);
+        pos?.lat ?? null, pos?.lng ?? null, pos && m.match === 'ambiguo' ? 'aproximada' : pos?.precision ?? null, m?.match ?? null);
     }
     db.exec('COMMIT');
   } catch (e) {

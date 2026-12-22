@@ -1,62 +1,90 @@
 // Monta os dados públicos: pontos do mapa, metadados e perfis.
-import { CATEGORIES, GROUPS, categoryInfo } from './categories.js';
+import { CATEGORIES, GROUPS, TRADES, categoryInfo } from './categories.js';
 import { invalidateSearch } from './search.js';
+import { streetKey } from './address.js';
+import { AREA_IDS } from './geocode.js';
 
 const PREC = { numero: 0, rua: 1, local: 2, aproximada: 3 };
 
 let cache = null;
 
+/** Anos seguidos em que um ofício pode faltar sem que isso conte como abandono. */
+const GAP = 2;
+
 /**
- * Atividades (categorias) de uma entidade ao longo do tempo.
- * - spans: períodos contínuos em cada categoria;
- * - changes: transições entre aparições consecutivas. Uma categoria que
- *   some num ano em que ela nem foi transcrita não conta como abandono, e
- *   uma que surge no primeiro ano em que passou a ser transcrita é marcada
- *   como `seriesStart` (provavelmente a pessoa já exercia antes).
+ * Atividades de uma entidade ao longo do tempo.
+ * - spans: períodos contínuos em cada lista do Almanak;
+ * - changes: transições entre aparições consecutivas. `real` indica mudança de
+ *   OFÍCIO; mudar só de lista dentro do mesmo ofício (loja -> armazém de
+ *   drogas) não conta. Também não contam: listas que não foram transcritas no
+ *   ano, listas que só começam a ser transcritas depois (`seriesStart`) e
+ *   ausências curtas (até GAP anos) em que a pessoa volta ao mesmo ofício.
  */
 export function professionTimeline(yearCats, cov) {
   const years = [...yearCats.keys()].sort((a, b) => a - b);
-  const cats = [...new Set(years.flatMap((y) => [...yearCats.get(y)]))];
-  const spans = [];
-  for (const c of cats) {
+  const runs = (has) => {
+    const out = [];
     let cur = null;
     for (const y of years) {
-      if (yearCats.get(y).has(c)) {
+      if (has(y)) {
         if (cur) cur.to = y;
-        else cur = { category: c, from: y, to: y };
-      } else if (cur) {
-        spans.push(cur);
-        cur = null;
-      }
+        else out.push(cur = { from: y, to: y });
+      } else cur = null;
     }
-    if (cur) spans.push(cur);
-  }
+    return out;
+  };
+  const cats = [...new Set(years.flatMap((y) => [...yearCats.get(y)]))];
+  const spans = cats.flatMap((c) => runs((y) => yearCats.get(y).has(c)).map((r) => ({ category: c, ...r })));
   spans.sort((a, b) => a.from - b.from || a.category.localeCompare(b.category));
+
+  const tradeOf = (c) => categoryInfo(c).trade;
+  const trades = new Map(years.map((y) => [y, new Set([...yearCats.get(y)].map(tradeOf))]));
+  for (const t of new Set(cats.map(tradeOf))) {
+    const rs = runs((y) => trades.get(y).has(t));
+    for (let i = 1; i < rs.length; i++) {
+      if (rs[i].from - rs[i - 1].to - 1 > GAP) continue;
+      for (const y of years) if (y > rs[i - 1].to && y < rs[i].from) trades.get(y).add(t);
+    }
+  }
+
   const changes = [];
   for (let i = 1; i < years.length; i++) {
-    const prev = yearCats.get(years[i - 1]);
-    const curr = yearCats.get(years[i]);
+    const [before, year] = [years[i - 1], years[i]];
+    const prev = yearCats.get(before);
+    const curr = yearCats.get(year);
     const added = [...curr].filter((c) => !prev.has(c));
-    const removed = [...prev].filter((c) => !curr.has(c) && cov.get(c)?.has(years[i]));
+    const removed = [...prev].filter((c) => !curr.has(c) && cov.get(c)?.has(year));
+    const seriesStart = added.filter((c) => !cov.get(c)?.has(before));
+    const tradesAdded = [...trades.get(year)].filter((t) => !trades.get(before).has(t) && added.some((c) => tradeOf(c) === t && !seriesStart.includes(c)));
+    const tradesRemoved = [...trades.get(before)].filter((t) => !trades.get(year).has(t) && removed.some((c) => tradeOf(c) === t));
     if (!added.length && !removed.length) continue;
-    const seriesStart = added.filter((c) => !cov.get(c)?.has(years[i - 1]));
-    const realAdded = added.filter((c) => !seriesStart.includes(c));
-    changes.push({ year: years[i], from: years[i - 1], added, removed, seriesStart, real: realAdded.length > 0 || removed.length > 0 });
+    // listas novas que começam a ser transcritas agora (as demais só faltavam no ano anterior)
+    const seriesNew = seriesStart.filter((c) => Math.min(...(cov.get(c)?.keys() || [])) === year);
+    changes.push({ seriesNew, year, from: before, added, removed, seriesStart, tradesAdded, tradesRemoved, real: tradesAdded.length + tradesRemoved.length > 0 });
   }
   return { spans, changes };
 }
 
+const joinPt = (xs) => xs.join(', ').replace(/, ([^,]*)$/, ' e $1');
+
 function changeText(ch) {
-  const lab = (c) => categoryInfo(c).short.toLowerCase();
-  const list = (cs) => cs.map(lab).join(', ').replace(/, ([^,]*)$/, ' e $1');
-  const realAdded = ch.added.filter((c) => !ch.seriesStart.includes(c));
+  const trade = (ts) => joinPt(ts.map((t) => TRADES[t] || t));
+  const lista = (prep, cs) => `${prep}${cs.length > 1 ? 's' : ''} lista${cs.length > 1 ? 's' : ''} ${lists(cs)}`;
+  const lists = (cs) => joinPt(cs.map((c) => `“${categoryInfo(c).label}”`));
   const parts = [];
-  if (realAdded.length && ch.removed.length) parts.push(`Muda de atividade: de ${list(ch.removed)} para ${list(realAdded)}.`);
-  else {
-    if (realAdded.length) parts.push(`Passa a atuar também como ${list(realAdded)}.`);
-    if (ch.removed.length) parts.push(`Deixa de constar como ${list(ch.removed)}.`);
-  }
-  if (ch.seriesStart.length) parts.push(`Aparece também como ${list(ch.seriesStart)} (essa lista só começa a ser transcrita em ${ch.year}).`);
+  if (ch.tradesAdded.length && ch.tradesRemoved.length) parts.push(`Muda de ofício: de ${trade(ch.tradesRemoved)} para ${trade(ch.tradesAdded)}.`);
+  else if (ch.tradesAdded.length) parts.push(`Passa a atuar também em ${trade(ch.tradesAdded)}.`);
+  else if (ch.tradesRemoved.length) parts.push(`Deixa de constar em ${trade(ch.tradesRemoved)}.`);
+  // listas que mudaram sem mudança de ofício
+  const info = (c) => categoryInfo(c).trade;
+  const inn = ch.added.filter((c) => !ch.seriesStart.includes(c) && !ch.tradesAdded.includes(info(c)));
+  const outt = ch.removed.filter((c) => !ch.tradesRemoved.includes(info(c)));
+  if (inn.length) parts.push(`Entra ${lista('na', inn)}.`);
+  if (outt.length) parts.push(`Sai ${lista('da', outt)}.`);
+  const late = ch.seriesStart.filter((c) => !ch.seriesNew.includes(c));
+  if (ch.seriesNew.length) parts.push(`Aparece ${lista('na', ch.seriesNew)} (transcrição a partir de ${ch.year}).`);
+  if (late.length) parts.push(`Aparece ${lista('na', late)} (sem transcrição em ${ch.from}).`);
+  if (!ch.real && (inn.length || outt.length)) parts.push('O ofício continua o mesmo.');
   return parts.join(' ');
 }
 export function invalidate() {
@@ -103,10 +131,12 @@ function build(db) {
     m.get(r.year).add(r.category);
   }
   const entChanges = new Map();
+  const products = new Set(ents.filter((e) => e.kind === 'produto').map((e) => e.id));
   for (const [id, m] of yc) {
+    if (products.has(id)) continue; // produtos não têm ofício
     const { changes } = professionTimeline(m, cov);
     const real = changes.filter((c) => c.real);
-    if (real.length) entChanges.set(id, real.map((c) => [c.year, c.added.filter((x) => !c.seriesStart.includes(x)).map((x) => catIdx.get(x)), c.removed.map((x) => catIdx.get(x))]));
+    if (real.length) entChanges.set(id, real.map((c) => [c.year]));
   }
 
   const rows = db.prepare(`SELECT r.id rid, r.year, r.category, r.entity_id, l.idx, l.lat, l.lng, l.precision, l.street_id
@@ -159,7 +189,7 @@ function buildStreets(db) {
   return streets.map((s) => {
     const names = [];
     for (const [, e] of by.get(s.id) || []) {
-      if (e.years.length < 3) continue;
+      if (e.years.length < 3 || AREA_IDS.has(s.id)) continue;
       e.years.sort((a, b) => a - b);
       const label = [...e.texts.entries()].sort((a, b) => b[1] - a[1])[0][0];
       // período central (descarta 5% extremos para evitar erros isolados)
@@ -233,7 +263,9 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
   for (const y of years) {
     const rs = byYear.get(y);
     const loc = rs.map((r) => r.locations[0]).find((l) => l && l.lat != null) || rs.map((r) => r.locations[0]).find(Boolean);
-    const key = loc ? `${loc.streetId || loc.street}:${loc.number ?? ''}` : `?:${rs[0].address}`;
+    // em áreas representadas por um ponto só (Niterói), a rua citada distingue os endereços
+    const spot = loc && (AREA_IDS.has(loc.streetId) || !loc.streetId ? `${loc.streetId || ''}/${streetKey(loc.street)}` : loc.streetId);
+    const key = loc ? `${spot}:${loc.number ?? ''}` : `?:${rs[0].address}`;
     const last = periods[periods.length - 1];
     if (last && last.key === key) {
       last.to = y;
@@ -282,13 +314,14 @@ export function buildProfile(db, idOrSlug, { admin = false } = {}) {
     yearCats.get(r.year).add(r.category);
   }
   const professions = professionTimeline(yearCats, cov);
+  if (e.kind === 'produto') for (const c of professions.changes) c.real = false;
   for (const ch of professions.changes) {
     events.push({ year: ch.year, type: ch.real ? 'profissao' : 'categoria', text: changeText(ch) });
   }
   for (let i = 1; i < periods.length; i++) {
     const a = periods[i - 1];
     const b = periods[i];
-    const same = a.streetName && a.streetName === b.streetName;
+    const same = a.streetName && a.streetName === b.streetName && !AREA_IDS.has(a.streetId);
     events.push({
       year: b.from, type: 'mudanca',
       text: same

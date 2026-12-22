@@ -71,9 +71,10 @@ export default function AboutPage() {
 
       <h2>Mudanças de profissão</h2>
       <p>
-        Como cada lista do Almanak corresponde a uma atividade, comparamos em quais listas a pessoa aparece de um ano para o
-        outro. Quando ela passa a constar em outra lista (por exemplo, de barbeiro para dentista) ou deixa de constar em uma,
-        isso aparece no histórico do perfil. Se a lista nem foi transcrita naquele ano, a ausência não é contada como mudança.
+        Comparamos em quais listas do Almanak a pessoa aparece de um ano para o outro. Só conta como mudança a troca de
+        <strong> ofício</strong>: de barbeiro para dentista, por exemplo. Passar de “Lojas de drogas” para “Armazéns” não conta,
+        porque o Almanak reclassificava o mesmo negócio. Também não contam ausências de até dois anos seguidas de retorno, nem
+        anos em que a lista não foi transcrita.
       </p>
 
       <h2>Contas e favoritos</h2>
