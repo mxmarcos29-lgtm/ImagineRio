@@ -184,15 +184,22 @@ do dicionário e recalcula posições e sugestões, preservando as correções d
 
 ## Mapas históricos
 
-Quando as imagens dos mapas estiverem georreferenciadas, adicione-as em
-`client/src/config.ts`, na lista `HISTORICAL_LAYERS`:
+O site já traz a “Nova planta da cidade do Rio de Janeiro” (Laemmert, 1867; Library of Congress, livre
+para uso), em blocos dentro de `client/public/mapas/1867/`. Link direto: `/mapa?antigo=1867`. Encaixe por
+28 pontos de controle: erro mediano de 24 m, até cerca de 90 m nas bordas.
+
+Os traçados de `data/gazetteer.json` vêm do OpenStreetMap (via Overture Maps, licença ODbL) para as ruas
+que ainda existem e dessa planta para as demolidas. `geom_anterior` guarda o traçado antigo, para que a
+atualização troque só o que a equipe não corrigiu.
+
+Para acrescentar outros mapas georreferenciados, use a lista `HISTORICAL_LAYERS` em `client/src/config.ts`:
 
 ```ts
 export const HISTORICAL_LAYERS: HistoricalLayer[] = [
   // mosaico (gerado por QGIS/MapTiler/gdal2tiles)
   { id: 'planta-1858', label: 'Planta da cidade', year: 1858, tiles: '/mapas/1858/{z}/{x}/{y}.png' },
   // ou uma imagem única com os cantos sul-oeste e norte-leste
-  { id: 'planta-1867', label: 'Planta de 1867', image: '/mapas/1867.jpg', bounds: [[-22.93, -43.21], [-22.89, -43.16]] },
+  { id: 'planta-1890', label: 'Planta', year: 1890, image: '/mapas/1890.jpg', bounds: [[-22.93, -43.21], [-22.89, -43.16]] },
 ];
 ```
 

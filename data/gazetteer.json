@@ -3,8 +3,43 @@
   "id": "rua-direita",
   "nome": "Rua Direita",
   "atual": "Rua Primeiro de Março",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90454,
+    -43.1743
+   ],
+   [
+    -22.90401,
+    -43.17461
+   ],
+   [
+    -22.90247,
+    -43.17581
+   ],
+   [
+    -22.90134,
+    -43.17648
+   ],
+   [
+    -22.90081,
+    -43.17673
+   ],
+   [
+    -22.89898,
+    -43.17734
+   ],
+   [
+    -22.89795,
+    -43.17751
+   ]
+  ],
+  "aliases": [
+   "Rua Primeiro de Março",
+   "Rua 1.º de Março",
+   "Rua da Direita"
+  ],
+  "geom_anterior": [
    [
     -22.9046,
     -43.1744
@@ -13,19 +48,29 @@
     -22.8978,
     -43.1773
    ]
-  ],
-  "aliases": [
-   "Rua Primeiro de Março",
-   "Rua 1.º de Março",
-   "Rua da Direita"
   ]
  },
  {
   "id": "rua-da-quitanda",
   "nome": "Rua da Quitanda",
   "atual": "Rua da Quitanda",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90544,
+    -43.17586
+   ],
+   [
+    -22.90185,
+    -43.1778
+   ],
+   [
+    -22.89874,
+    -43.17905
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9053,
     -43.1758
@@ -34,8 +79,7 @@
     -22.8998,
     -43.1785
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-dos-ourives",
@@ -44,6 +88,33 @@
   "certeza": "media",
   "geom": [
    [
+    -22.90569,
+    -43.17696
+   ],
+   [
+    -22.90448,
+    -43.1777
+   ],
+   [
+    -22.90362,
+    -43.17833
+   ],
+   [
+    -22.90255,
+    -43.17902
+   ],
+   [
+    -22.90123,
+    -43.17986
+   ],
+   [
+    -22.90043,
+    -43.1805
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.9058,
     -43.1768
    ],
@@ -51,15 +122,25 @@
     -22.8988,
     -43.18
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-carmo",
   "nome": "Rua do Carmo",
   "atual": "Rua do Carmo",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90504,
+    -43.1751
+   ],
+   [
+    -22.9023,
+    -43.1768
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.904,
     -43.1758
@@ -68,15 +149,31 @@
     -22.9015,
     -43.1772
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-candelaria",
   "nome": "Rua da Candelária",
   "atual": "Rua da Candelária",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90182,
+    -43.1769
+   ],
+   [
+    -22.90113,
+    -43.17721
+   ],
+   [
+    -22.89841,
+    -43.17812
+   ]
+  ],
+  "aliases": [
+   "Rua da Candellaria"
+  ],
+  "geom_anterior": [
    [
     -22.9018,
     -43.1752
@@ -85,9 +182,6 @@
     -22.8995,
     -43.1765
    ]
-  ],
-  "aliases": [
-   "Rua da Candellaria"
   ]
  },
  {
@@ -97,6 +191,25 @@
   "certeza": "media",
   "geom": [
    [
+    -22.90465,
+    -43.17425
+   ],
+   [
+    -22.90552,
+    -43.17616
+   ],
+   [
+    -22.90643,
+    -43.17771
+   ],
+   [
+    -22.9066,
+    -43.17808
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.905,
     -43.1747
    ],
@@ -104,15 +217,33 @@
     -22.907,
     -43.1782
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-assemblea",
   "nome": "Rua da Assembléa",
   "atual": "Rua da Assembleia",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.9043,
+    -43.175
+   ],
+   [
+    -22.90584,
+    -43.17754
+   ],
+   [
+    -22.90637,
+    -43.1785
+   ]
+  ],
+  "aliases": [
+   "Rua da Cadêa",
+   "Rua da Cadeia",
+   "Rua d'Assembléa"
+  ],
+  "geom_anterior": [
    [
     -22.9043,
     -43.175
@@ -121,19 +252,41 @@
     -22.9066,
     -43.1785
    ]
-  ],
-  "aliases": [
-   "Rua da Cadêa",
-   "Rua da Cadeia",
-   "Rua d'Assembléa"
   ]
  },
  {
   "id": "rua-do-cano",
   "nome": "Rua do Cano",
   "atual": "Rua Sete de Setembro",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90341,
+    -43.17521
+   ],
+   [
+    -22.9048,
+    -43.17758
+   ],
+   [
+    -22.9053,
+    -43.17822
+   ],
+   [
+    -22.90579,
+    -43.17918
+   ],
+   [
+    -22.90641,
+    -43.18234
+   ]
+  ],
+  "aliases": [
+   "Rua Sete de Setembro",
+   "Rua de Sete de Setembro",
+   "Rua 7 de Setembro"
+  ],
+  "geom_anterior": [
    [
     -22.9036,
     -43.1753
@@ -142,19 +295,29 @@
     -22.906,
     -43.1822
    ]
-  ],
-  "aliases": [
-   "Rua Sete de Setembro",
-   "Rua de Sete de Setembro",
-   "Rua 7 de Setembro"
   ]
  },
  {
   "id": "rua-do-ouvidor",
   "nome": "Rua do Ouvidor",
   "atual": "Rua do Ouvidor",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.9015,
+    -43.17423
+   ],
+   [
+    -22.90496,
+    -43.18055
+   ]
+  ],
+  "aliases": [
+   "Rua d'Ouvidor",
+   "Rua dos Ouvidor",
+   "Rua do Ouv."
+  ],
+  "geom_anterior": [
    [
     -22.9026,
     -43.1758
@@ -163,19 +326,27 @@
     -22.9041,
     -43.1808
    ]
-  ],
-  "aliases": [
-   "Rua d'Ouvidor",
-   "Rua dos Ouvidor",
-   "Rua do Ouv."
   ]
  },
  {
   "id": "rua-do-rosario",
   "nome": "Rua do Rosário",
   "atual": "Rua do Rosário",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90116,
+    -43.17462
+   ],
+   [
+    -22.90402,
+    -43.18011
+   ]
+  ],
+  "aliases": [
+   "Rua do Rosaro"
+  ],
+  "geom_anterior": [
    [
     -22.9019,
     -43.1762
@@ -184,17 +355,29 @@
     -22.9038,
     -43.1835
    ]
-  ],
-  "aliases": [
-   "Rua do Rosaro"
   ]
  },
  {
   "id": "rua-do-hospicio",
   "nome": "Rua do Hospício",
   "atual": "Rua Buenos Aires",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90172,
+    -43.17628
+   ],
+   [
+    -22.9042,
+    -43.18229
+   ],
+   [
+    -22.90612,
+    -43.18718
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9014,
     -43.1765
@@ -203,15 +386,44 @@
     -22.9047,
     -43.188
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-alfandega",
   "nome": "Rua da Alfândega",
   "atual": "Rua da Alfândega",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90134,
+    -43.17648
+   ],
+   [
+    -22.90278,
+    -43.18096
+   ],
+   [
+    -22.90274,
+    -43.18121
+   ],
+   [
+    -22.9032,
+    -43.18224
+   ],
+   [
+    -22.90418,
+    -43.1853
+   ],
+   [
+    -22.90523,
+    -43.18764
+   ]
+  ],
+  "aliases": [
+   "Rua d'Alfandega",
+   "Rua d' Alfandega"
+  ],
+  "geom_anterior": [
    [
     -22.901,
     -43.1768
@@ -220,10 +432,6 @@
     -22.904,
     -43.1882
    ]
-  ],
-  "aliases": [
-   "Rua d'Alfandega",
-   "Rua d' Alfandega"
   ]
  },
  {
@@ -233,6 +441,39 @@
   "certeza": "media",
   "geom": [
    [
+    -22.89989,
+    -43.17646
+   ],
+   [
+    -22.90036,
+    -43.17779
+   ],
+   [
+    -22.90108,
+    -43.17986
+   ],
+   [
+    -22.90171,
+    -43.18178
+   ],
+   [
+    -22.90236,
+    -43.1838
+   ],
+   [
+    -22.90318,
+    -43.18593
+   ],
+   [
+    -22.90384,
+    -43.18785
+   ]
+  ],
+  "aliases": [
+   "Rua S. Pedro"
+  ],
+  "geom_anterior": [
+   [
     -22.9004,
     -43.1772
    ],
@@ -240,9 +481,6 @@
     -22.9034,
     -43.1885
    ]
-  ],
-  "aliases": [
-   "Rua S. Pedro"
   ]
  },
  {
@@ -252,12 +490,32 @@
   "certeza": "media",
   "geom": [
    [
-    -22.9,
-    -43.1774
+    -22.90061,
+    -43.17625
    ],
    [
-    -22.903,
-    -43.1888
+    -22.90103,
+    -43.17763
+   ],
+   [
+    -22.90175,
+    -43.17976
+   ],
+   [
+    -22.90231,
+    -43.18184
+   ],
+   [
+    -22.90308,
+    -43.1837
+   ],
+   [
+    -22.90407,
+    -43.18636
+   ],
+   [
+    -22.90442,
+    -43.18758
    ]
   ],
   "aliases": [
@@ -265,21 +523,35 @@
    "Rua do General Camra",
    "Rua do Sabão á Candelaria",
    "Rua General Camara"
+  ],
+  "geom_anterior": [
+   [
+    -22.9,
+    -43.1774
+   ],
+   [
+    -22.903,
+    -43.1888
+   ]
   ]
  },
  {
   "id": "rua-dos-pescadores",
   "nome": "Rua dos Pescadores",
   "atual": "Rua Visconde de Inhaúma",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
    [
-    -22.8995,
-    -43.1776
+    -22.89904,
+    -43.17681
    ],
    [
-    -22.9003,
-    -43.183
+    -22.89981,
+    -43.17938
+   ],
+   [
+    -22.89985,
+    -43.17966
    ]
   ],
   "aliases": [
@@ -288,14 +560,47 @@
    "Rua do Visconde do Inhaúma",
    "Rua dos Percadores",
    "Rua do Visc. de Inhaúma"
+  ],
+  "geom_anterior": [
+   [
+    -22.8995,
+    -43.1776
+   ],
+   [
+    -22.9003,
+    -43.183
+   ]
   ]
  },
  {
   "id": "rua-das-violas",
   "nome": "Rua das Violas",
   "atual": "Rua Teófilo Otoni",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.89964,
+    -43.17658
+   ],
+   [
+    -22.9003,
+    -43.1795
+   ],
+   [
+    -22.90059,
+    -43.18055
+   ],
+   [
+    -22.90197,
+    -43.1834
+   ]
+  ],
+  "aliases": [
+   "Rua de Theophilo Ottoni",
+   "Rua de Teophilo Ottoni",
+   "Rua Theophilo Ottoni"
+  ],
+  "geom_anterior": [
    [
     -22.899,
     -43.1778
@@ -304,19 +609,29 @@
     -22.9,
     -43.1845
    ]
-  ],
-  "aliases": [
-   "Rua de Theophilo Ottoni",
-   "Rua de Teophilo Ottoni",
-   "Rua Theophilo Ottoni"
   ]
  },
  {
   "id": "rua-da-prainha",
   "nome": "Rua da Prainha",
   "atual": "Rua Acre",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.8972,
+    -43.18066
+   ],
+   [
+    -22.89755,
+    -43.18072
+   ],
+   [
+    -22.90073,
+    -43.18206
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.8984,
     -43.179
@@ -325,15 +640,52 @@
     -22.8992,
     -43.1855
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-imperatriz",
   "nome": "Rua da Imperatriz",
   "atual": "Rua Camerino (antiga Rua do Valongo)",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90199,
+    -43.18458
+   ],
+   [
+    -22.90191,
+    -43.18482
+   ],
+   [
+    -22.9016,
+    -43.18522
+   ],
+   [
+    -22.89996,
+    -43.18725
+   ],
+   [
+    -22.89975,
+    -43.18743
+   ],
+   [
+    -22.89927,
+    -43.18761
+   ],
+   [
+    -22.89863,
+    -43.18769
+   ],
+   [
+    -22.89761,
+    -43.18742
+   ]
+  ],
+  "aliases": [
+   "Rua do Valongo",
+   "Rua do Vallongo"
+  ],
+  "geom_anterior": [
    [
     -22.902,
     -43.1858
@@ -342,18 +694,28 @@
     -22.8972,
     -43.1872
    ]
-  ],
-  "aliases": [
-   "Rua do Valongo",
-   "Rua do Vallongo"
   ]
  },
  {
   "id": "rua-de-goncalves-dias",
   "nome": "Rua de Gonçalves Dias",
   "atual": "Rua Gonçalves Dias",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90625,
+    -43.17825
+   ],
+   [
+    -22.90377,
+    -43.17963
+   ]
+  ],
+  "aliases": [
+   "Rua dos Latoeiros",
+   "Rua Gonçalves Dias"
+  ],
+  "geom_anterior": [
    [
     -22.9065,
     -43.1785
@@ -362,18 +724,30 @@
     -22.9035,
     -43.1797
    ]
-  ],
-  "aliases": [
-   "Rua dos Latoeiros",
-   "Rua Gonçalves Dias"
   ]
  },
  {
   "id": "rua-da-vala",
   "nome": "Rua da Vala",
   "atual": "Rua Uruguaiana",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90628,
+    -43.17872
+   ],
+   [
+    -22.901,
+    -43.18206
+   ]
+  ],
+  "aliases": [
+   "Rua da Valla",
+   "Rua da Uruguayana",
+   "Rua Uruguayana",
+   "Rua da Uruguaiana"
+  ],
+  "geom_anterior": [
    [
     -22.9068,
     -43.1793
@@ -382,20 +756,35 @@
     -22.901,
     -43.1818
    ]
-  ],
-  "aliases": [
-   "Rua da Valla",
-   "Rua da Uruguayana",
-   "Rua Uruguayana",
-   "Rua da Uruguaiana"
   ]
  },
  {
   "id": "rua-do-fogo",
   "nome": "Rua do Fogo",
   "atual": "Rua dos Andradas",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90489,
+    -43.18095
+   ],
+   [
+    -22.9025,
+    -43.18211
+   ],
+   [
+    -22.90208,
+    -43.18238
+   ],
+   [
+    -22.90008,
+    -43.1834
+   ]
+  ],
+  "aliases": [
+   "Rua dos Andradas"
+  ],
+  "geom_anterior": [
    [
     -22.9052,
     -43.1818
@@ -404,17 +793,25 @@
     -22.8995,
     -43.1832
    ]
-  ],
-  "aliases": [
-   "Rua dos Andradas"
   ]
  },
  {
   "id": "rua-do-sacramento",
   "nome": "Rua do Sacramento",
   "atual": "Avenida Passos",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90585,
+    -43.18262
+   ],
+   [
+    -22.90257,
+    -43.18403
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9058,
     -43.1825
@@ -423,8 +820,7 @@
     -22.9025,
     -43.1838
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-conceicao",
@@ -433,6 +829,25 @@
   "certeza": "media",
   "geom": [
    [
+    -22.90509,
+    -43.18195
+   ],
+   [
+    -22.90407,
+    -43.18243
+   ],
+   [
+    -22.90225,
+    -43.18343
+   ],
+   [
+    -22.9,
+    -43.18422
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.903,
     -43.1848
    ],
@@ -440,15 +855,37 @@
     -22.899,
     -43.1862
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-regente",
   "nome": "Rua do Regente",
   "atual": "Rua Regente Feijó",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90611,
+    -43.18473
+   ],
+   [
+    -22.90569,
+    -43.18482
+   ],
+   [
+    -22.90538,
+    -43.18503
+   ],
+   [
+    -22.90512,
+    -43.18496
+   ],
+   [
+    -22.90452,
+    -43.18514
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9058,
     -43.1832
@@ -457,15 +894,29 @@
     -22.904,
     -43.1838
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-nuncio",
   "nome": "Rua do Núncio",
   "atual": "Rua do Núncio",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90735,
+    -43.18584
+   ],
+   [
+    -22.9055,
+    -43.18615
+   ],
+   [
+    -22.90316,
+    -43.1872
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9062,
     -43.1848
@@ -474,15 +925,29 @@
     -22.9035,
     -43.1855
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-de-sao-jorge",
   "nome": "Rua de São Jorge",
   "atual": "Rua Gonçalves Ledo",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90622,
+    -43.18391
+   ],
+   [
+    -22.90425,
+    -43.18406
+   ],
+   [
+    -22.90383,
+    -43.1842
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.906,
     -43.184
@@ -491,15 +956,27 @@
     -22.904,
     -43.1845
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-lampadosa",
   "nome": "Rua da Lampadosa",
   "atual": "Rua Luís de Camões",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90526,
+    -43.18165
+   ],
+   [
+    -22.90584,
+    -43.18278
+   ]
+  ],
+  "aliases": [
+   "Rua da Lampadoza"
+  ],
+  "geom_anterior": [
    [
     -22.9055,
     -43.1815
@@ -508,17 +985,29 @@
     -22.9058,
     -43.1828
    ]
-  ],
-  "aliases": [
-   "Rua da Lampadoza"
   ]
  },
  {
   "id": "rua-do-theatro",
   "nome": "Rua do Theatro",
   "atual": "Rua da Carioca / Praça Tiradentes (aprox.)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90635,
+    -43.18206
+   ],
+   [
+    -22.90607,
+    -43.18203
+   ],
+   [
+    -22.90518,
+    -43.18042
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.907,
     -43.1818
@@ -527,15 +1016,29 @@
     -22.9058,
     -43.181
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-espirito-santo",
   "nome": "Rua do Espírito Santo",
   "atual": "Rua Pedro I",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90727,
+    -43.1825
+   ],
+   [
+    -22.90742,
+    -43.18244
+   ],
+   [
+    -22.9085,
+    -43.1825
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9072,
     -43.183
@@ -544,15 +1047,31 @@
     -22.9078,
     -43.1812
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-piolho",
   "nome": "Rua do Piolho",
   "atual": "Rua da Carioca",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90636,
+    -43.17861
+   ],
+   [
+    -22.90665,
+    -43.18039
+   ],
+   [
+    -22.907,
+    -43.18166
+   ]
+  ],
+  "aliases": [
+   "Rua da Carioca"
+  ],
+  "geom_anterior": [
    [
     -22.9068,
     -43.179
@@ -561,17 +1080,45 @@
     -22.907,
     -43.1822
    ]
-  ],
-  "aliases": [
-   "Rua da Carioca"
   ]
  },
  {
   "id": "rua-do-lavradio",
   "nome": "Rua do Lavradio",
   "atual": "Rua do Lavradio",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90775,
+    -43.18408
+   ],
+   [
+    -22.90869,
+    -43.18367
+   ],
+   [
+    -22.90895,
+    -43.18344
+   ],
+   [
+    -22.9093,
+    -43.18336
+   ],
+   [
+    -22.90958,
+    -43.1832
+   ],
+   [
+    -22.91033,
+    -43.18296
+   ],
+   [
+    -22.91374,
+    -43.18147
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9078,
     -43.1838
@@ -580,15 +1127,41 @@
     -22.9135,
     -43.1848
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-dos-invalidos",
   "nome": "Rua dos Inválidos",
   "atual": "Rua dos Inválidos",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90838,
+    -43.18601
+   ],
+   [
+    -22.91183,
+    -43.18483
+   ],
+   [
+    -22.91255,
+    -43.18456
+   ],
+   [
+    -22.91284,
+    -43.18438
+   ],
+   [
+    -22.91321,
+    -43.18434
+   ],
+   [
+    -22.91431,
+    -43.18397
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9082,
     -43.1862
@@ -597,8 +1170,7 @@
     -22.914,
     -43.1868
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-rezende",
@@ -607,6 +1179,23 @@
   "certeza": "media",
   "geom": [
    [
+    -22.91205,
+    -43.18224
+   ],
+   [
+    -22.91267,
+    -43.18458
+   ],
+   [
+    -22.91392,
+    -43.18746
+   ]
+  ],
+  "aliases": [
+   "Rua de Rezende"
+  ],
+  "geom_anterior": [
+   [
     -22.9118,
     -43.183
    ],
@@ -614,17 +1203,29 @@
     -22.9112,
     -43.1895
    ]
-  ],
-  "aliases": [
-   "Rua de Rezende"
   ]
  },
  {
   "id": "rua-do-senado",
   "nome": "Rua do Senado",
   "atual": "Rua do Senado",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90926,
+    -43.1845
+   ],
+   [
+    -22.9106,
+    -43.18932
+   ],
+   [
+    -22.912,
+    -43.1926
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9093,
     -43.183
@@ -633,8 +1234,7 @@
     -22.9088,
     -43.1915
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-conde",
@@ -643,6 +1243,24 @@
   "certeza": "media",
   "geom": [
    [
+    -22.90723,
+    -43.18297
+   ],
+   [
+    -22.90794,
+    -43.18499
+   ],
+   [
+    -22.90839,
+    -43.18627
+   ]
+  ],
+  "aliases": [
+   "Rua do Visconde do Rio Branco",
+   "Rua Visconde do Rio Branco"
+  ],
+  "geom_anterior": [
+   [
     -22.9073,
     -43.183
    ],
@@ -650,18 +1268,31 @@
     -22.9078,
     -43.189
    ]
-  ],
-  "aliases": [
-   "Rua do Visconde do Rio Branco",
-   "Rua Visconde do Rio Branco"
   ]
  },
  {
   "id": "rua-dos-ciganos",
   "nome": "Rua dos Ciganos",
   "atual": "Rua da Constituição",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90622,
+    -43.18391
+   ],
+   [
+    -22.90667,
+    -43.18387
+   ],
+   [
+    -22.9072,
+    -43.18668
+   ]
+  ],
+  "aliases": [
+   "Rua da Constituição"
+  ],
+  "geom_anterior": [
    [
     -22.9062,
     -43.183
@@ -670,17 +1301,32 @@
     -22.9066,
     -43.1885
    ]
-  ],
-  "aliases": [
-   "Rua da Constituição"
   ]
  },
  {
   "id": "rua-do-senhor-dos-passos",
   "nome": "Rua do Senhor dos Passos",
   "atual": "Rua Senhor dos Passos",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90314,
+    -43.18074
+   ],
+   [
+    -22.90421,
+    -43.18404
+   ],
+   [
+    -22.90566,
+    -43.18742
+   ]
+  ],
+  "aliases": [
+   "Rua do Sr. dos Passos",
+   "Rua Senhor dos Passos"
+  ],
+  "geom_anterior": [
    [
     -22.904,
     -43.1825
@@ -689,18 +1335,61 @@
     -22.9048,
     -43.1882
    ]
-  ],
-  "aliases": [
-   "Rua do Sr. dos Passos",
-   "Rua Senhor dos Passos"
   ]
  },
  {
   "id": "rua-nova-do-conde",
   "nome": "Rua Nova do Conde",
   "atual": "Rua Frei Caneca",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90946,
+    -43.19018
+   ],
+   [
+    -22.90959,
+    -43.19057
+   ],
+   [
+    -22.91125,
+    -43.19345
+   ],
+   [
+    -22.91137,
+    -43.19383
+   ],
+   [
+    -22.91159,
+    -43.195
+   ],
+   [
+    -22.91201,
+    -43.19528
+   ],
+   [
+    -22.91307,
+    -43.19524
+   ],
+   [
+    -22.91402,
+    -43.1956
+   ],
+   [
+    -22.91447,
+    -43.19794
+   ],
+   [
+    -22.91448,
+    -43.19857
+   ]
+  ],
+  "aliases": [
+   "Rua do Conde d'Eu",
+   "Rua do Conde d' Eu",
+   "Rua Conde d'Eu"
+  ],
+  "geom_anterior": [
    [
     -22.9085,
     -43.1905
@@ -709,19 +1398,66 @@
     -22.914,
     -43.1985
    ]
-  ],
-  "aliases": [
-   "Rua do Conde d'Eu",
-   "Rua do Conde d' Eu",
-   "Rua Conde d'Eu"
   ]
  },
  {
   "id": "rua-de-matacavallos",
   "nome": "Rua de Matacavallos",
   "atual": "Rua do Riachuelo",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91376,
+    -43.18122
+   ],
+   [
+    -22.91432,
+    -43.18313
+   ],
+   [
+    -22.91447,
+    -43.1843
+   ],
+   [
+    -22.91487,
+    -43.18563
+   ],
+   [
+    -22.91494,
+    -43.18602
+   ],
+   [
+    -22.91495,
+    -43.18721
+   ],
+   [
+    -22.91502,
+    -43.188
+   ],
+   [
+    -22.91497,
+    -43.18839
+   ],
+   [
+    -22.91454,
+    -43.18948
+   ],
+   [
+    -22.91309,
+    -43.19118
+   ],
+   [
+    -22.91226,
+    -43.19238
+   ]
+  ],
+  "aliases": [
+   "Rua do Riachuelo",
+   "Rua do Riachuello",
+   "Rua Riachuelo",
+   "Matacavallos"
+  ],
+  "geom_anterior": [
    [
     -22.9138,
     -43.1812
@@ -730,20 +1466,29 @@
     -22.915,
     -43.1945
    ]
-  ],
-  "aliases": [
-   "Rua do Riachuelo",
-   "Rua do Riachuello",
-   "Rua Riachuelo",
-   "Matacavallos"
   ]
  },
  {
   "id": "rua-dos-arcos",
   "nome": "Rua dos Arcos",
   "atual": "Rua dos Arcos",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91257,
+    -43.18054
+   ],
+   [
+    -22.91206,
+    -43.18155
+   ],
+   [
+    -22.91189,
+    -43.18229
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.912,
     -43.18
@@ -752,15 +1497,31 @@
     -22.914,
     -43.1815
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-lapa",
   "nome": "Rua da Lapa",
   "atual": "Rua da Lapa",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91435,
+    -43.17813
+   ],
+   [
+    -22.91716,
+    -43.17718
+   ],
+   [
+    -22.91722,
+    -43.17659
+   ]
+  ],
+  "aliases": [
+   "Rua da Lapa do Desterro"
+  ],
+  "geom_anterior": [
    [
     -22.9135,
     -43.1773
@@ -769,17 +1530,33 @@
     -22.9178,
     -43.1763
    ]
-  ],
-  "aliases": [
-   "Rua da Lapa do Desterro"
   ]
  },
  {
   "id": "rua-do-passeio",
   "nome": "Rua do Passeio",
   "atual": "Rua do Passeio",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91193,
+    -43.1758
+   ],
+   [
+    -22.91236,
+    -43.17669
+   ],
+   [
+    -22.91363,
+    -43.17779
+   ],
+   [
+    -22.91399,
+    -43.17786
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9122,
     -43.1762
@@ -788,15 +1565,25 @@
     -22.9132,
     -43.1795
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-das-marrecas",
   "nome": "Rua das Marrecas",
   "atual": "Rua das Marrecas",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91299,
+    -43.17724
+   ],
+   [
+    -22.91177,
+    -43.17855
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9113,
     -43.177
@@ -805,15 +1592,37 @@
     -22.9117,
     -43.1795
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-dos-barbonos",
   "nome": "Rua dos Barbonos",
   "atual": "Rua Evaristo da Veiga",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90963,
+    -43.17657
+   ],
+   [
+    -22.90982,
+    -43.17686
+   ],
+   [
+    -22.91035,
+    -43.1774
+   ],
+   [
+    -22.91242,
+    -43.17907
+   ]
+  ],
+  "aliases": [
+   "Rua de Evaristo da Veiga",
+   "Rua do Evaristo da Veiga",
+   "Rua Evaristo da Veiga"
+  ],
+  "geom_anterior": [
    [
     -22.9095,
     -43.1773
@@ -822,11 +1631,6 @@
     -22.9128,
     -43.1798
    ]
-  ],
-  "aliases": [
-   "Rua de Evaristo da Veiga",
-   "Rua do Evaristo da Veiga",
-   "Rua Evaristo da Veiga"
   ]
  },
  {
@@ -836,6 +1640,27 @@
   "certeza": "media",
   "geom": [
    [
+    -22.90589,
+    -43.17675
+   ],
+   [
+    -22.90795,
+    -43.17665
+   ],
+   [
+    -22.9097,
+    -43.17666
+   ],
+   [
+    -22.91154,
+    -43.17597
+   ]
+  ],
+  "aliases": [
+   "Rua d'Ajuda"
+  ],
+  "geom_anterior": [
+   [
     -22.9065,
     -43.1768
    ],
@@ -843,17 +1668,27 @@
     -22.9108,
     -43.1757
    ]
-  ],
-  "aliases": [
-   "Rua d'Ajuda"
   ]
  },
  {
   "id": "rua-da-guarda-velha",
   "nome": "Rua da Guarda Velha",
   "atual": "Avenida Treze de Maio",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90695,
+    -43.17797
+   ],
+   [
+    -22.9092,
+    -43.17724
+   ]
+  ],
+  "aliases": [
+   "Rua da Guarda-Velha"
+  ],
+  "geom_anterior": [
    [
     -22.9075,
     -43.1778
@@ -862,9 +1697,6 @@
     -22.9098,
     -43.177
    ]
-  ],
-  "aliases": [
-   "Rua da Guarda-Velha"
   ]
  },
  {
@@ -874,6 +1706,25 @@
   "certeza": "media",
   "geom": [
    [
+    -22.9043,
+    -43.17446
+   ],
+   [
+    -22.90551,
+    -43.17361
+   ],
+   [
+    -22.90599,
+    -43.17191
+   ],
+   [
+    -22.90621,
+    -43.17053
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.9046,
     -43.1744
    ],
@@ -881,15 +1732,36 @@
     -22.9075,
     -43.1718
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-de-dom-manoel",
   "nome": "Rua de Dom Manoel",
   "atual": "Rua Dom Manuel",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90266,
+    -43.17438
+   ],
+   [
+    -22.90354,
+    -43.17361
+   ],
+   [
+    -22.90579,
+    -43.17191
+   ],
+   [
+    -22.90584,
+    -43.17174
+   ]
+  ],
+  "aliases": [
+   "Rua de D. Manoel",
+   "Rua D. Manoel"
+  ],
+  "geom_anterior": [
    [
     -22.904,
     -43.1738
@@ -898,10 +1770,6 @@
     -22.9062,
     -43.1715
    ]
-  ],
-  "aliases": [
-   "Rua de D. Manoel",
-   "Rua D. Manoel"
   ]
  },
  {
@@ -925,8 +1793,21 @@
   "id": "rua-do-cotovelo",
   "nome": "Rua do Cotovelo",
   "atual": "desaparecida (Castelo)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90523,
+    -43.17483
+   ],
+   [
+    -22.90537,
+    -43.17414
+   ]
+  ],
+  "aliases": [
+   "Rua do Cotovello"
+  ],
+  "geom_anterior": [
    [
     -22.9066,
     -43.1733
@@ -935,17 +1816,33 @@
     -22.9072,
     -43.1727
    ]
-  ],
-  "aliases": [
-   "Rua do Cotovello"
   ]
  },
  {
   "id": "rua-de-santa-luzia",
   "nome": "Rua de Santa Luzia",
   "atual": "Rua Santa Luzia",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90719,
+    -43.17054
+   ],
+   [
+    -22.90866,
+    -43.17182
+   ],
+   [
+    -22.91003,
+    -43.17299
+   ],
+   [
+    -22.91153,
+    -43.17555
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9095,
     -43.1722
@@ -954,15 +1851,25 @@
     -22.9112,
     -43.1748
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-mercado",
   "nome": "Rua do Mercado",
   "atual": "Rua do Mercado",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90266,
+    -43.17438
+   ],
+   [
+    -22.90108,
+    -43.17543
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9022,
     -43.1745
@@ -971,15 +1878,29 @@
     -22.9008,
     -43.1757
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-de-sao-bento",
   "nome": "Rua de São Bento",
   "atual": "Rua de São Bento",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.89848,
+    -43.17843
+   ],
+   [
+    -22.89865,
+    -43.17905
+   ],
+   [
+    -22.89858,
+    -43.17924
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.8982,
     -43.1779
@@ -988,15 +1909,25 @@
     -22.8987,
     -43.1793
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-dos-benedictinos",
   "nome": "Rua dos Benedictinos",
   "atual": "Rua dos Beneditinos",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.89935,
+    -43.17986
+   ],
+   [
+    -22.89862,
+    -43.18119
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.8978,
     -43.179
@@ -1005,8 +1936,7 @@
     -22.8983,
     -43.1808
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-larga-de-sao-joaquim",
@@ -1015,6 +1945,21 @@
   "certeza": "media",
   "geom": [
    [
+    -22.90197,
+    -43.18476
+   ],
+   [
+    -22.90306,
+    -43.18752
+   ],
+   [
+    -22.90323,
+    -43.18806
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.9005,
     -43.1812
    ],
@@ -1022,15 +1967,25 @@
     -22.9032,
     -43.1895
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-estreita-de-sao-joaquim",
   "nome": "Rua Estreita de São Joaquim",
   "atual": "Avenida Marechal Floriano (trecho)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90046,
+    -43.18188
+   ],
+   [
+    -22.90191,
+    -43.18465
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9002,
     -43.18
@@ -1039,15 +1994,38 @@
     -22.9006,
     -43.1812
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-principe-cajueiros",
   "nome": "Rua do Príncipe (Cajueiros)",
   "atual": "Rua Senador Pompeu (provável)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90007,
+    -43.18698
+   ],
+   [
+    -22.90114,
+    -43.18879
+   ],
+   [
+    -22.90253,
+    -43.19103
+   ],
+   [
+    -22.90445,
+    -43.1939
+   ]
+  ],
+  "aliases": [
+   "Rua do Principe",
+   "Rua do Principe dos Cajueiros",
+   "Principe dos Cajueiros",
+   "Rua do Senador Pompeu"
+  ],
+  "geom_anterior": [
    [
     -22.9015,
     -43.1885
@@ -1056,27 +2034,25 @@
     -22.8992,
     -43.1922
    ]
-  ],
-  "aliases": [
-   "Rua do Principe",
-   "Rua do Principe dos Cajueiros",
-   "Principe dos Cajueiros",
-   "Rua do Senador Pompeu"
   ]
  },
  {
   "id": "rua-da-princesa-cajueiros",
   "nome": "Rua da Princesa (Cajueiros)",
   "atual": "Rua Barão de São Félix (provável)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
    [
-    -22.9008,
-    -43.188
+    -22.89912,
+    -43.18825
    ],
    [
-    -22.8985,
-    -43.1915
+    -22.90078,
+    -43.19102
+   ],
+   [
+    -22.90239,
+    -43.19368
    ]
   ],
   "aliases": [
@@ -1085,14 +2061,87 @@
    "Princeza dos Cajueiros",
    "Rua da Princesa",
    "Rua do Barão de S. Felix"
+  ],
+  "geom_anterior": [
+   [
+    -22.9008,
+    -43.188
+   ],
+   [
+    -22.8985,
+    -43.1915
+   ]
   ]
  },
  {
   "id": "rua-da-saude",
   "nome": "Rua da Saúde",
   "atual": "Rua Sacadura Cabral",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.89725,
+    -43.18198
+   ],
+   [
+    -22.8973,
+    -43.18214
+   ],
+   [
+    -22.89723,
+    -43.18241
+   ],
+   [
+    -22.8974,
+    -43.18251
+   ],
+   [
+    -22.89753,
+    -43.18278
+   ],
+   [
+    -22.89745,
+    -43.18608
+   ],
+   [
+    -22.89764,
+    -43.18728
+   ],
+   [
+    -22.89712,
+    -43.18852
+   ],
+   [
+    -22.89725,
+    -43.18973
+   ],
+   [
+    -22.8972,
+    -43.19025
+   ],
+   [
+    -22.8968,
+    -43.19108
+   ],
+   [
+    -22.89607,
+    -43.1918
+   ],
+   [
+    -22.8951,
+    -43.19225
+   ],
+   [
+    -22.89476,
+    -43.19233
+   ],
+   [
+    -22.89469,
+    -43.19224
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.8968,
     -43.182
@@ -1101,15 +2150,41 @@
     -22.8955,
     -43.1925
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-livramento",
   "nome": "Rua do Livramento",
   "atual": "Rua do Livramento",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.89562,
+    -43.18995
+   ],
+   [
+    -22.89647,
+    -43.19054
+   ],
+   [
+    -22.89694,
+    -43.19079
+   ],
+   [
+    -22.8971,
+    -43.19119
+   ],
+   [
+    -22.89759,
+    -43.19535
+   ],
+   [
+    -22.89756,
+    -43.19577
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.8978,
     -43.1885
@@ -1118,8 +2193,7 @@
     -22.8968,
     -43.1935
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-nova-do-livramento",
@@ -1138,8 +2212,37 @@
   "id": "rua-da-harmonia",
   "nome": "Rua da Harmonia",
   "atual": "Rua Pedro Ernesto (aprox.)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.89649,
+    -43.19671
+   ],
+   [
+    -22.89632,
+    -43.19653
+   ],
+   [
+    -22.89636,
+    -43.19455
+   ],
+   [
+    -22.89616,
+    -43.19334
+   ],
+   [
+    -22.89614,
+    -43.19223
+   ],
+   [
+    -22.89607,
+    -43.1918
+   ]
+  ],
+  "aliases": [
+   "Praça da Harmonia"
+  ],
+  "geom_anterior": [
    [
     -22.8962,
     -43.189
@@ -1148,30 +2251,50 @@
     -22.8955,
     -43.191
    ]
-  ],
-  "aliases": [
-   "Praça da Harmonia"
   ]
  },
  {
   "id": "rua-do-proposito",
   "nome": "Rua do Propósito",
   "atual": "Rua do Propósito",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.89524,
+    -43.19218
+   ],
+   [
+    -22.89603,
+    -43.19667
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.897,
     -43.189
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-america",
   "nome": "Rua da América",
   "atual": "Rua da América",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90088,
+    -43.20056
+   ],
+   [
+    -22.89971,
+    -43.20136
+   ]
+  ],
+  "aliases": [
+   "Rua d'America"
+  ],
+  "geom_anterior": [
    [
     -22.8985,
     -43.1965
@@ -1180,17 +2303,36 @@
     -22.8975,
     -43.199
    ]
-  ],
-  "aliases": [
-   "Rua d'America"
   ]
  },
  {
   "id": "rua-de-sao-francisco-da-prainha",
   "nome": "Rua de São Francisco da Prainha",
   "atual": "Rua Sacadura Cabral (trecho)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.89782,
+    -43.18527
+   ],
+   [
+    -22.89787,
+    -43.18433
+   ],
+   [
+    -22.89781,
+    -43.18416
+   ],
+   [
+    -22.89752,
+    -43.18403
+   ]
+  ],
+  "aliases": [
+   "Rua Nova de São Francisco da Prainha",
+   "Rua Nova de S. Fr. da Prainha"
+  ],
+  "geom_anterior": [
    [
     -22.8985,
     -43.1835
@@ -1199,18 +2341,59 @@
     -22.8972,
     -43.1845
    ]
-  ],
-  "aliases": [
-   "Rua Nova de São Francisco da Prainha",
-   "Rua Nova de S. Fr. da Prainha"
   ]
  },
  {
   "id": "rua-de-sao-clemente",
   "nome": "Rua de São Clemente",
   "atual": "Rua São Clemente",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.94911,
+    -43.18259
+   ],
+   [
+    -22.94937,
+    -43.18497
+   ],
+   [
+    -22.94957,
+    -43.18896
+   ],
+   [
+    -22.95031,
+    -43.19206
+   ],
+   [
+    -22.95028,
+    -43.19243
+   ],
+   [
+    -22.9504,
+    -43.19279
+   ],
+   [
+    -22.95067,
+    -43.19319
+   ],
+   [
+    -22.95156,
+    -43.19495
+   ],
+   [
+    -22.95221,
+    -43.19592
+   ],
+   [
+    -22.95266,
+    -43.19642
+   ]
+  ],
+  "aliases": [
+   "São Clemente"
+  ],
+  "geom_anterior": [
    [
     -22.9505,
     -43.1828
@@ -1219,17 +2402,56 @@
     -22.9548,
     -43.1955
    ]
-  ],
-  "aliases": [
-   "São Clemente"
   ]
  },
  {
   "id": "rua-do-catete",
   "nome": "Rua do Catete",
   "atual": "Rua do Catete",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.92061,
+    -43.17676
+   ],
+   [
+    -22.92351,
+    -43.17738
+   ],
+   [
+    -22.92424,
+    -43.17694
+   ],
+   [
+    -22.9254,
+    -43.1766
+   ],
+   [
+    -22.92678,
+    -43.17659
+   ],
+   [
+    -22.92715,
+    -43.17665
+   ],
+   [
+    -22.92998,
+    -43.1776
+   ],
+   [
+    -22.93071,
+    -43.17766
+   ],
+   [
+    -22.93247,
+    -43.17755
+   ]
+  ],
+  "aliases": [
+   "Rua do Cattete",
+   "Cattete"
+  ],
+  "geom_anterior": [
    [
     -22.9195,
     -43.1762
@@ -1238,18 +2460,75 @@
     -22.9312,
     -43.1778
    ]
-  ],
-  "aliases": [
-   "Rua do Cattete",
-   "Cattete"
   ]
  },
  {
   "id": "rua-das-laranjeiras",
   "nome": "Rua das Laranjeiras",
   "atual": "Rua das Laranjeiras",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.93149,
+    -43.17961
+   ],
+   [
+    -22.93273,
+    -43.18335
+   ],
+   [
+    -22.93334,
+    -43.18465
+   ],
+   [
+    -22.93337,
+    -43.1855
+   ],
+   [
+    -22.93372,
+    -43.18627
+   ],
+   [
+    -22.9345,
+    -43.18746
+   ],
+   [
+    -22.93548,
+    -43.18921
+   ],
+   [
+    -22.93571,
+    -43.18952
+   ],
+   [
+    -22.9363,
+    -43.19001
+   ],
+   [
+    -22.93673,
+    -43.1902
+   ],
+   [
+    -22.93781,
+    -43.19046
+   ],
+   [
+    -22.93817,
+    -43.19074
+   ],
+   [
+    -22.93835,
+    -43.19109
+   ],
+   [
+    -22.93854,
+    -43.19273
+   ]
+  ],
+  "aliases": [
+   "Rua das Larangeiras"
+  ],
+  "geom_anterior": [
    [
     -22.9318,
     -43.1795
@@ -1258,17 +2537,40 @@
     -22.9405,
     -43.1925
    ]
-  ],
-  "aliases": [
-   "Rua das Larangeiras"
   ]
  },
  {
   "id": "rua-de-santa-teresa",
   "nome": "Rua de Santa Teresa",
   "atual": "Lapa / Santa Teresa (aprox.)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.91616,
+    -43.1779
+   ],
+   [
+    -22.91612,
+    -43.17833
+   ],
+   [
+    -22.91531,
+    -43.17896
+   ],
+   [
+    -22.91461,
+    -43.17949
+   ],
+   [
+    -22.91401,
+    -43.18034
+   ]
+  ],
+  "aliases": [
+   "Rua de Santa Thereza",
+   "Rua de Santa Theresa"
+  ],
+  "geom_anterior": [
    [
     -22.915,
     -43.1795
@@ -1277,18 +2579,33 @@
     -22.918,
     -43.183
    ]
-  ],
-  "aliases": [
-   "Rua de Santa Thereza",
-   "Rua de Santa Theresa"
   ]
  },
  {
   "id": "rua-da-gloria",
   "nome": "Rua da Glória",
   "atual": "Rua da Glória",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91716,
+    -43.17718
+   ],
+   [
+    -22.91784,
+    -43.17711
+   ],
+   [
+    -22.91923,
+    -43.1771
+   ],
+   [
+    -22.92051,
+    -43.17673
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.916,
     -43.1765
@@ -1297,15 +2614,27 @@
     -22.9205,
     -43.1755
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-da-pedreira-da-gloria",
   "nome": "Rua da Pedreira da Glória",
   "atual": "Rua Pedro Américo",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.92375,
+    -43.17757
+   ],
+   [
+    -22.92496,
+    -43.1797
+   ]
+  ],
+  "aliases": [
+   "Rua da Pedreira"
+  ],
+  "geom_anterior": [
    [
     -22.9228,
     -43.177
@@ -1314,17 +2643,36 @@
     -22.9245,
     -43.18
    ]
-  ],
-  "aliases": [
-   "Rua da Pedreira"
   ]
  },
  {
   "id": "rua-de-santo-amaro",
   "nome": "Rua de Santo Amaro",
   "atual": "Rua Santo Amaro (Glória)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.92134,
+    -43.17719
+   ],
+   [
+    -22.92112,
+    -43.17761
+   ],
+   [
+    -22.92113,
+    -43.17905
+   ],
+   [
+    -22.92118,
+    -43.18059
+   ]
+  ],
+  "aliases": [
+   "Rua de Santo Amaro da Gloria",
+   "Rua de S. Amaro"
+  ],
+  "geom_anterior": [
    [
     -22.923,
     -43.178
@@ -1333,18 +2681,39 @@
     -22.9245,
     -43.1805
    ]
-  ],
-  "aliases": [
-   "Rua de Santo Amaro da Gloria",
-   "Rua de S. Amaro"
   ]
  },
  {
   "id": "rua-de-dona-luisa",
   "nome": "Rua de Dona Luísa",
   "atual": "Rua Cândido Mendes (provável)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91933,
+    -43.17754
+   ],
+   [
+    -22.9199,
+    -43.18013
+   ],
+   [
+    -22.91995,
+    -43.18019
+   ],
+   [
+    -22.92031,
+    -43.18015
+   ],
+   [
+    -22.92041,
+    -43.18031
+   ]
+  ],
+  "aliases": [
+   "Rua de D. Luiza"
+  ],
+  "geom_anterior": [
    [
     -22.9195,
     -43.1775
@@ -1353,17 +2722,41 @@
     -22.921,
     -43.18
    ]
-  ],
-  "aliases": [
-   "Rua de D. Luiza"
   ]
  },
  {
   "id": "rua-do-senador-vergueiro",
   "nome": "Rua do Senador Vergueiro",
   "atual": "Rua Senador Vergueiro",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.9341,
+    -43.17606
+   ],
+   [
+    -22.93485,
+    -43.17518
+   ],
+   [
+    -22.93503,
+    -43.17508
+   ],
+   [
+    -22.93661,
+    -43.17562
+   ],
+   [
+    -22.93847,
+    -43.17643
+   ],
+   [
+    -22.93975,
+    -43.17686
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9345,
     -43.1765
@@ -1372,15 +2765,43 @@
     -22.939,
     -43.179
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-marques-de-abrantes",
   "nome": "Rua do Marquês de Abrantes",
   "atual": "Rua Marquês de Abrantes",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.9329,
+    -43.17759
+   ],
+   [
+    -22.93335,
+    -43.17736
+   ],
+   [
+    -22.9345,
+    -43.17723
+   ],
+   [
+    -22.93575,
+    -43.1772
+   ],
+   [
+    -22.93743,
+    -43.17761
+   ],
+   [
+    -22.94112,
+    -43.17876
+   ]
+  ],
+  "aliases": [
+   "Rua do Marquez de Abrantes"
+  ],
+  "geom_anterior": [
    [
     -22.9335,
     -43.1772
@@ -1389,17 +2810,27 @@
     -22.9398,
     -43.1768
    ]
-  ],
-  "aliases": [
-   "Rua do Marquez de Abrantes"
   ]
  },
  {
   "id": "rua-dois-de-dezembro",
   "nome": "Rua Dois de Dezembro",
   "atual": "Rua Dois de Dezembro",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.92995,
+    -43.17628
+   ],
+   [
+    -22.92975,
+    -43.17765
+   ]
+  ],
+  "aliases": [
+   "Rua Dous de Dezembro"
+  ],
+  "geom_anterior": [
    [
     -22.9283,
     -43.176
@@ -1408,17 +2839,55 @@
     -22.929,
     -43.1775
    ]
-  ],
-  "aliases": [
-   "Rua Dous de Dezembro"
   ]
  },
  {
   "id": "praia-do-flamengo",
   "nome": "Praia do Flamengo",
   "atual": "Praia do Flamengo",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.9269,
+    -43.17337
+   ],
+   [
+    -22.92958,
+    -43.17419
+   ],
+   [
+    -22.93286,
+    -43.17451
+   ],
+   [
+    -22.93359,
+    -43.17449
+   ],
+   [
+    -22.93577,
+    -43.17415
+   ],
+   [
+    -22.93648,
+    -43.17398
+   ],
+   [
+    -22.93685,
+    -43.17379
+   ],
+   [
+    -22.93716,
+    -43.17401
+   ],
+   [
+    -22.93797,
+    -43.17385
+   ]
+  ],
+  "aliases": [
+   "Pr. do Flamengo"
+  ],
+  "geom_anterior": [
    [
     -22.927,
     -43.173
@@ -1427,17 +2896,84 @@
     -22.938,
     -43.1735
    ]
-  ],
-  "aliases": [
-   "Pr. do Flamengo"
   ]
  },
  {
   "id": "praia-de-botafogo",
   "nome": "Praia de Botafogo",
   "atual": "Praia de Botafogo",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.94103,
+    -43.1774
+   ],
+   [
+    -22.94109,
+    -43.17781
+   ],
+   [
+    -22.94135,
+    -43.17834
+   ],
+   [
+    -22.94175,
+    -43.17837
+   ],
+   [
+    -22.9418,
+    -43.17925
+   ],
+   [
+    -22.94225,
+    -43.18018
+   ],
+   [
+    -22.94338,
+    -43.18136
+   ],
+   [
+    -22.9437,
+    -43.18159
+   ],
+   [
+    -22.94433,
+    -43.18191
+   ],
+   [
+    -22.94543,
+    -43.1822
+   ],
+   [
+    -22.94616,
+    -43.18232
+   ],
+   [
+    -22.94729,
+    -43.18237
+   ],
+   [
+    -22.94845,
+    -43.18217
+   ],
+   [
+    -22.94884,
+    -43.18217
+   ],
+   [
+    -22.94929,
+    -43.18204
+   ],
+   [
+    -22.94967,
+    -43.18179
+   ]
+  ],
+  "aliases": [
+   "Praia do Botafogo",
+   "Pr. de Botafogo"
+  ],
+  "geom_anterior": [
    [
     -22.94,
     -43.176
@@ -1446,18 +2982,33 @@
     -22.9495,
     -43.1815
    ]
-  ],
-  "aliases": [
-   "Praia do Botafogo",
-   "Pr. de Botafogo"
   ]
  },
  {
   "id": "rua-de-sao-joaquim-botafogo",
   "nome": "Rua de São Joaquim (Botafogo)",
   "atual": "Rua Voluntários da Pátria",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.95047,
+    -43.18167
+   ],
+   [
+    -22.95621,
+    -43.19794
+   ],
+   [
+    -22.95647,
+    -43.19832
+   ]
+  ],
+  "aliases": [
+   "Rua de S. Joaquim",
+   "Rua dos Voluntários da Patria",
+   "Rua Voluntários da Patria"
+  ],
+  "geom_anterior": [
    [
     -22.9505,
     -43.185
@@ -1466,19 +3017,39 @@
     -22.956,
     -43.197
    ]
-  ],
-  "aliases": [
-   "Rua de S. Joaquim",
-   "Rua dos Voluntários da Patria",
-   "Rua Voluntários da Patria"
   ]
  },
  {
   "id": "rua-do-berquo",
   "nome": "Rua do Berquó",
   "atual": "Rua General Polidoro",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.95341,
+    -43.1837
+   ],
+   [
+    -22.95562,
+    -43.1848
+   ],
+   [
+    -22.95588,
+    -43.18504
+   ],
+   [
+    -22.95606,
+    -43.18526
+   ],
+   [
+    -22.95655,
+    -43.18678
+   ]
+  ],
+  "aliases": [
+   "Rua do General Polydoro"
+  ],
+  "geom_anterior": [
    [
     -22.9535,
     -43.1835
@@ -1487,17 +3058,37 @@
     -22.956,
     -43.187
    ]
-  ],
-  "aliases": [
-   "Rua do General Polydoro"
   ]
  },
  {
   "id": "rua-da-passagem",
   "nome": "Rua da Passagem",
   "atual": "Rua da Passagem",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.95466,
+    -43.18099
+   ],
+   [
+    -22.95263,
+    -43.18206
+   ],
+   [
+    -22.95227,
+    -43.18219
+   ],
+   [
+    -22.95191,
+    -43.18223
+   ],
+   [
+    -22.95139,
+    -43.18209
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.953,
     -43.1775
@@ -1506,23 +3097,40 @@
     -22.9515,
     -43.18
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-de-olinda",
   "nome": "Rua de Olinda",
   "atual": "Botafogo (aprox.)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
    [
-    -22.945,
-    -43.1815
+    -22.94445,
+    -43.1822
+   ],
+   [
+    -22.9442,
+    -43.18217
+   ],
+   [
+    -22.94407,
+    -43.18227
+   ],
+   [
+    -22.94356,
+    -43.18586
    ]
   ],
   "aliases": [
    "Rua d'Olinda",
    "Rua do Marquez de Olinda"
+  ],
+  "geom_anterior": [
+   [
+    -22.945,
+    -43.1815
+   ]
   ]
  },
  {
@@ -1545,32 +3153,100 @@
   "id": "rua-do-cosme-velho",
   "nome": "Rua do Cosme Velho",
   "atual": "Cosme Velho",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
    [
-    -22.9405,
-    -43.1975
+    -22.93819,
+    -43.1952
+   ],
+   [
+    -22.93824,
+    -43.19558
+   ],
+   [
+    -22.93877,
+    -43.19596
+   ],
+   [
+    -22.93967,
+    -43.19624
+   ],
+   [
+    -22.94017,
+    -43.19666
+   ],
+   [
+    -22.94042,
+    -43.19697
+   ],
+   [
+    -22.94061,
+    -43.19732
+   ],
+   [
+    -22.94057,
+    -43.19771
+   ],
+   [
+    -22.94022,
+    -43.19888
+   ],
+   [
+    -22.94019,
+    -43.19928
+   ],
+   [
+    -22.94025,
+    -43.19968
+   ],
+   [
+    -22.9398,
+    -43.2021
+   ],
+   [
+    -22.93978,
+    -43.2037
+   ],
+   [
+    -22.93964,
+    -43.20413
+   ],
+   [
+    -22.93962,
+    -43.20455
    ]
   ],
   "aliases": [
    "Cosme Velho",
    "Largo do Boticario"
+  ],
+  "geom_anterior": [
+   [
+    -22.9405,
+    -43.1975
+   ]
   ]
  },
  {
   "id": "largo-do-machado",
   "nome": "Largo do Machado",
   "atual": "Largo do Machado",
-  "certeza": "media",
+  "certeza": "alta",
   "geom": [
    [
-    -22.9312,
-    -43.178
+    -22.93087,
+    -43.17865
    ]
   ],
   "aliases": [
    "L. do Machado",
    "Praça do Duque de Caxias"
+  ],
+  "geom_anterior": [
+   [
+    -22.9312,
+    -43.178
+   ]
   ]
  },
  {
@@ -1580,12 +3256,18 @@
   "certeza": "baixa",
   "geom": [
    [
-    -22.921,
-    -43.1745
+    -22.92117,
+    -43.17664
    ]
   ],
   "aliases": [
    "Cáes da Gloria"
+  ],
+  "geom_anterior": [
+   [
+    -22.921,
+    -43.1745
+   ]
   ]
  },
  {
@@ -1595,44 +3277,74 @@
   "certeza": "media",
   "geom": [
    [
-    -22.9031,
-    -43.174
+    -22.90325,
+    -43.17371
    ]
   ],
   "aliases": [
    "Praça de D. Pedro II",
    "Praça de Pedro II",
    "Praça D. Pedro II"
+  ],
+  "geom_anterior": [
+   [
+    -22.9031,
+    -43.174
+   ]
   ]
  },
  {
   "id": "cais-pharoux",
   "nome": "Cais Pharoux",
   "atual": "Praça XV (cais)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
    [
-    -22.903,
-    -43.1728
+    -22.90271,
+    -43.17286
    ]
   ],
   "aliases": [
    "Cáes do Pharoux",
    "Cáes Pharoux"
+  ],
+  "geom_anterior": [
+   [
+    -22.903,
+    -43.1728
+   ]
   ]
  },
  {
   "id": "travessa-do-paco",
   "nome": "Travessa do Paço",
   "atual": "Travessa do Comércio (aprox.)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90207,
+    -43.17525
+   ],
+   [
+    -22.90238,
+    -43.17503
+   ],
+   [
+    -22.90235,
+    -43.17497
+   ],
+   [
+    -22.90279,
+    -43.17461
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9026,
     -43.1748
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "praca-da-constituicao",
@@ -1641,8 +3353,8 @@
   "certeza": "media",
   "geom": [
    [
-    -22.9066,
-    -43.1826
+    -22.90666,
+    -43.18276
    ]
   ],
   "aliases": [
@@ -1650,6 +3362,12 @@
    "Pr. da Constituição",
    "Praça de D. Pedro I",
    "Praia da Constituição"
+  ],
+  "geom_anterior": [
+   [
+    -22.9066,
+    -43.1826
+   ]
   ]
  },
  {
@@ -1659,8 +3377,8 @@
   "certeza": "media",
   "geom": [
    [
-    -22.906,
-    -43.1905
+    -22.9067,
+    -43.18913
    ]
   ],
   "aliases": [
@@ -1670,6 +3388,12 @@
    "Praça da Acclamação",
    "C. d'Acclamação",
    "Campo de Sant'Anna"
+  ],
+  "geom_anterior": [
+   [
+    -22.906,
+    -43.1905
+   ]
   ]
  },
  {
@@ -1679,11 +3403,17 @@
   "certeza": "media",
   "geom": [
    [
+    -22.90665,
+    -43.17819
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.907,
     -43.1785
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "largo-de-sao-francisco-de-paula",
@@ -1692,20 +3422,53 @@
   "certeza": "media",
   "geom": [
    [
-    -22.904,
-    -43.181
+    -22.90502,
+    -43.18094
    ]
   ],
   "aliases": [
    "Largo de S. Franc. de Paula"
+  ],
+  "geom_anterior": [
+   [
+    -22.904,
+    -43.181
+   ]
   ]
  },
  {
   "id": "travessa-de-sao-francisco-de-paula",
   "nome": "Travessa de São Francisco de Paula",
   "atual": "Rua Ramalho Ortigão (aprox.)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90648,
+    -43.17947
+   ],
+   [
+    -22.906,
+    -43.1798
+   ],
+   [
+    -22.90591,
+    -43.17994
+   ],
+   [
+    -22.90475,
+    -43.18069
+   ],
+   [
+    -22.90489,
+    -43.18095
+   ]
+  ],
+  "aliases": [
+   "Travessa de S. Franc. de Paula",
+   "Trav. de S. Francisco de Paula",
+   "Tr. de S. Francisco de Paula"
+  ],
+  "geom_anterior": [
    [
     -22.9045,
     -43.1815
@@ -1714,11 +3477,6 @@
     -22.9055,
     -43.1818
    ]
-  ],
-  "aliases": [
-   "Travessa de S. Franc. de Paula",
-   "Trav. de S. Francisco de Paula",
-   "Tr. de S. Francisco de Paula"
   ]
  },
  {
@@ -1728,26 +3486,38 @@
   "certeza": "media",
   "geom": [
    [
-    -22.8996,
-    -43.1806
+    -22.90017,
+    -43.18076
    ]
   ],
   "aliases": [
    "Travessa de Santa Rita"
+  ],
+  "geom_anterior": [
+   [
+    -22.8996,
+    -43.1806
+   ]
   ]
  },
  {
   "id": "largo-do-capim",
   "nome": "Largo do Capim",
   "atual": "desaparecido (Av. Presidente Vargas)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90211,
+    -43.18199
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9028,
     -43.1832
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "largo-da-lapa",
@@ -1756,24 +3526,36 @@
   "certeza": "media",
   "geom": [
    [
+    -22.91437,
+    -43.17811
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.913,
     -43.1797
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "largo-da-se",
   "nome": "Largo da Sé",
-  "atual": "Praça XV / Rua Primeiro de Março (aprox.)",
-  "certeza": "baixa",
+  "atual": "Largo de São Francisco / Igreja do Rosário",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90388,
+    -43.18073
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9033,
     -43.1752
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "largo-do-valongo",
@@ -1782,14 +3564,20 @@
   "certeza": "baixa",
   "geom": [
    [
-    -22.8972,
-    -43.1868
+    -22.8975,
+    -43.18718
    ]
   ],
   "aliases": [
    "Largo do Vallongo",
    "Largo da Imperatriz",
    "Morro do Valongo"
+  ],
+  "geom_anterior": [
+   [
+    -22.8972,
+    -43.1868
+   ]
   ]
  },
  {
@@ -1799,8 +3587,8 @@
   "certeza": "media",
   "geom": [
    [
-    -22.9088,
-    -43.1958
+    -22.90679,
+    -43.19487
    ]
   ],
   "aliases": [
@@ -1809,14 +3597,37 @@
    "Praça Onze de Julho",
    "Largo do Rocio-Pequeno",
    "Rocio-Pequeno"
+  ],
+  "geom_anterior": [
+   [
+    -22.9088,
+    -43.1958
+   ]
   ]
  },
  {
   "id": "rua-nova-de-sao-pedro",
   "nome": "Rua Nova de São Pedro",
   "atual": "desaparecida (Av. Presidente Vargas)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90494,
+    -43.19082
+   ],
+   [
+    -22.90577,
+    -43.19306
+   ],
+   [
+    -22.90613,
+    -43.19444
+   ]
+  ],
+  "aliases": [
+   "Rua N. de S. Pedro"
+  ],
+  "geom_anterior": [
    [
     -22.904,
     -43.1925
@@ -1825,17 +3636,29 @@
     -22.908,
     -43.2
    ]
-  ],
-  "aliases": [
-   "Rua N. de S. Pedro"
   ]
  },
  {
   "id": "rua-nova-do-sabao",
   "nome": "Rua Nova do Sabão",
   "atual": "desaparecida (Av. Presidente Vargas)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90556,
+    -43.19061
+   ],
+   [
+    -22.90641,
+    -43.19327
+   ],
+   [
+    -22.90727,
+    -43.1954
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9032,
     -43.1925
@@ -1844,15 +3667,29 @@
     -22.907,
     -43.2
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-areal",
   "nome": "Rua do Areal",
   "atual": "Rua Moncorvo Filho (provável)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90818,
+    -43.19122
+   ],
+   [
+    -22.90902,
+    -43.19186
+   ],
+   [
+    -22.90965,
+    -43.19202
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.908,
     -43.1915
@@ -1861,15 +3698,25 @@
     -22.9095,
     -43.193
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-formosa",
   "nome": "Rua Formosa",
   "atual": "Rua General Caldwell",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90862,
+    -43.19197
+   ],
+   [
+    -22.91106,
+    -43.19126
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9085,
     -43.1915
@@ -1878,28 +3725,56 @@
     -22.9115,
     -43.193
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-de-sao-diogo",
   "nome": "Rua de São Diogo",
   "atual": "Cidade Nova (aprox.)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90522,
+    -43.19603
+   ],
+   [
+    -22.90622,
+    -43.19912
+   ],
+   [
+    -22.90755,
+    -43.20295
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.906,
     -43.195
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-general-pedra",
   "nome": "Rua do General Pedra",
   "atual": "Rua General Pedra",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90522,
+    -43.19603
+   ],
+   [
+    -22.90622,
+    -43.19912
+   ],
+   [
+    -22.90755,
+    -43.20295
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.906,
     -43.1965
@@ -1908,35 +3783,66 @@
     -22.905,
     -43.2
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-visconde-de-itauna",
   "nome": "Rua do Visconde de Itaúna",
   "atual": "desaparecida (Cidade Nova)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90556,
+    -43.19061
+   ],
+   [
+    -22.90641,
+    -43.19327
+   ],
+   [
+    -22.90727,
+    -43.1954
+   ],
+   [
+    -22.90914,
+    -43.20062
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9075,
     -43.1985
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-visconde-de-sapucai",
   "nome": "Rua do Visconde de Sapucaí",
   "atual": "Rua Marquês de Sapucaí",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
    [
-    -22.91,
-    -43.1975
+    -22.90374,
+    -43.19908
+   ],
+   [
+    -22.90829,
+    -43.19766
+   ],
+   [
+    -22.91351,
+    -43.19621
    ]
   ],
   "aliases": [
    "Rua do Visconde de Sapucahy"
+  ],
+  "geom_anterior": [
+   [
+    -22.91,
+    -43.1975
+   ]
   ]
  },
  {
@@ -1946,6 +3852,29 @@
   "certeza": "baixa",
   "geom": [
    [
+    -22.90645,
+    -43.19583
+   ],
+   [
+    -22.90744,
+    -43.19827
+   ],
+   [
+    -22.90832,
+    -43.20061
+   ],
+   [
+    -22.90942,
+    -43.20381
+   ]
+  ],
+  "aliases": [
+   "Rua do Atterrado",
+   "Rua do Atterado",
+   "Rua do Aterro"
+  ],
+  "geom_anterior": [
+   [
     -22.9085,
     -43.2
    ],
@@ -1953,19 +3882,35 @@
     -22.9095,
     -43.212
    ]
-  ],
-  "aliases": [
-   "Rua do Atterrado",
-   "Rua do Atterado",
-   "Rua do Aterro"
   ]
  },
  {
   "id": "rua-do-senador-eusebio",
   "nome": "Rua do Senador Eusébio",
   "atual": "desaparecida (Av. Presidente Vargas)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90494,
+    -43.19082
+   ],
+   [
+    -22.90613,
+    -43.19444
+   ],
+   [
+    -22.90743,
+    -43.19806
+   ],
+   [
+    -22.90845,
+    -43.20168
+   ]
+  ],
+  "aliases": [
+   "Rua do Senador Euzebio"
+  ],
+  "geom_anterior": [
    [
     -22.908,
     -43.201
@@ -1974,37 +3919,60 @@
     -22.909,
     -43.211
    ]
-  ],
-  "aliases": [
-   "Rua do Senador Euzebio"
   ]
  },
  {
   "id": "rua-do-sabao-do-mangue",
   "nome": "Rua do Sabão do Mangue",
   "atual": "Mangue (aprox.)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
+   [
+    -22.90727,
+    -43.1954
+   ],
+   [
+    -22.90914,
+    -43.20062
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.907,
     -43.205
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-de-mataporcos",
   "nome": "Rua de Mataporcos",
   "atual": "Rua do Estácio",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
    [
-    -22.913,
-    -43.2005
+    -22.91338,
+    -43.2035
    ],
    [
-    -22.915,
-    -43.206
+    -22.91388,
+    -43.20422
+   ],
+   [
+    -22.91417,
+    -43.20497
+   ],
+   [
+    -22.91444,
+    -43.20614
+   ],
+   [
+    -22.91457,
+    -43.20648
+   ],
+   [
+    -22.91437,
+    -43.20716
    ]
   ],
   "aliases": [
@@ -2013,14 +3981,47 @@
    "Estacio de Sá",
    "Largo de Mataporcos",
    "Largo do Estácio de Sá"
+  ],
+  "geom_anterior": [
+   [
+    -22.913,
+    -43.2005
+   ],
+   [
+    -22.915,
+    -43.206
+   ]
   ]
  },
  {
   "id": "rua-do-catumbi",
   "nome": "Rua do Catumbi",
   "atual": "Rua do Catumbi",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91415,
+    -43.19615
+   ],
+   [
+    -22.91492,
+    -43.19598
+   ],
+   [
+    -22.91752,
+    -43.19489
+   ],
+   [
+    -22.91776,
+    -43.19485
+   ]
+  ],
+  "aliases": [
+   "Rua do Catumby",
+   "Catumby",
+   "Travessa do Catumby"
+  ],
+  "geom_anterior": [
    [
     -22.9145,
     -43.1945
@@ -2029,11 +4030,6 @@
     -22.9195,
     -43.1985
    ]
-  ],
-  "aliases": [
-   "Rua do Catumby",
-   "Catumby",
-   "Travessa do Catumby"
   ]
  },
  {
@@ -2056,21 +4052,79 @@
   "id": "rua-do-bispo",
   "nome": "Rua do Bispo",
   "atual": "Rua do Bispo (Rio Comprido)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.92421,
+    -43.21228
+   ],
+   [
+    -22.92496,
+    -43.21138
+   ],
+   [
+    -22.92478,
+    -43.20952
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.923,
     -43.205
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-engenho-velho",
   "nome": "Rua do Engenho Velho",
   "atual": "Rua Haddock Lobo",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91465,
+    -43.2066
+   ],
+   [
+    -22.91516,
+    -43.20751
+   ],
+   [
+    -22.91759,
+    -43.21137
+   ],
+   [
+    -22.91808,
+    -43.21205
+   ],
+   [
+    -22.91924,
+    -43.21408
+   ],
+   [
+    -22.91987,
+    -43.21539
+   ],
+   [
+    -22.92068,
+    -43.21737
+   ],
+   [
+    -22.92154,
+    -43.22042
+   ],
+   [
+    -22.92182,
+    -43.22118
+   ]
+  ],
+  "aliases": [
+   "Rua do Engenho-Velho",
+   "Engenho Velho",
+   "Rua do Engelho Velho",
+   "Rua do Haddock Lobo"
+  ],
+  "geom_anterior": [
    [
     -22.915,
     -43.2075
@@ -2079,20 +4133,79 @@
     -22.9235,
     -43.2205
    ]
-  ],
-  "aliases": [
-   "Rua do Engenho-Velho",
-   "Engenho Velho",
-   "Rua do Engelho Velho",
-   "Rua do Haddock Lobo"
   ]
  },
  {
   "id": "rua-do-conde-de-bonfim",
   "nome": "Rua do Conde de Bonfim",
   "atual": "Rua Conde de Bonfim",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.92273,
+    -43.22228
+   ],
+   [
+    -22.92454,
+    -43.22423
+   ],
+   [
+    -22.92497,
+    -43.22487
+   ],
+   [
+    -22.92508,
+    -43.22524
+   ],
+   [
+    -22.92506,
+    -43.22573
+   ],
+   [
+    -22.92404,
+    -43.22826
+   ],
+   [
+    -22.92337,
+    -43.2301
+   ],
+   [
+    -22.92321,
+    -43.23122
+   ],
+   [
+    -22.92337,
+    -43.23155
+   ],
+   [
+    -22.92515,
+    -43.23407
+   ],
+   [
+    -22.92564,
+    -43.23466
+   ],
+   [
+    -22.92592,
+    -43.23491
+   ],
+   [
+    -22.92757,
+    -43.23605
+   ],
+   [
+    -22.93005,
+    -43.23747
+   ],
+   [
+    -22.93077,
+    -43.23811
+   ]
+  ],
+  "aliases": [
+   "Rua do Conde de Bomfim"
+  ],
+  "geom_anterior": [
    [
     -22.922,
     -43.223
@@ -2101,17 +4214,33 @@
     -22.93,
     -43.239
    ]
-  ],
-  "aliases": [
-   "Rua do Conde de Bomfim"
   ]
  },
  {
   "id": "rua-de-sao-francisco-xavier",
   "nome": "Rua de São Francisco Xavier",
   "atual": "Rua São Francisco Xavier",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91663,
+    -43.22572
+   ],
+   [
+    -22.91642,
+    -43.22664
+   ],
+   [
+    -22.91626,
+    -43.2296
+   ],
+   [
+    -22.91609,
+    -43.23032
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
    [
     -22.9135,
     -43.2245
@@ -2120,8 +4249,7 @@
     -22.918,
     -43.231
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-do-andarai",
@@ -2150,8 +4278,70 @@
   "id": "rua-de-sao-cristovao",
   "nome": "Rua de São Cristóvão",
   "atual": "Rua São Cristóvão",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.90706,
+    -43.21792
+   ],
+   [
+    -22.90567,
+    -43.21808
+   ],
+   [
+    -22.90466,
+    -43.21834
+   ],
+   [
+    -22.90404,
+    -43.21856
+   ],
+   [
+    -22.90359,
+    -43.2186
+   ],
+   [
+    -22.9029,
+    -43.21831
+   ],
+   [
+    -22.90229,
+    -43.21785
+   ],
+   [
+    -22.90141,
+    -43.21709
+   ],
+   [
+    -22.90126,
+    -43.21686
+   ],
+   [
+    -22.90096,
+    -43.21668
+   ],
+   [
+    -22.90038,
+    -43.21617
+   ],
+   [
+    -22.89992,
+    -43.21547
+   ],
+   [
+    -22.89853,
+    -43.21287
+   ],
+   [
+    -22.89831,
+    -43.21255
+   ]
+  ],
+  "aliases": [
+   "Rua de São Christovão",
+   "Rua de S. Christovão"
+  ],
+  "geom_anterior": [
    [
     -22.906,
     -43.211
@@ -2160,10 +4350,6 @@
     -22.9,
     -43.223
    ]
-  ],
-  "aliases": [
-   "Rua de São Christovão",
-   "Rua de S. Christovão"
   ]
  },
  {
@@ -2189,17 +4375,23 @@
   "id": "campo-de-sao-cristovao",
   "nome": "Campo de São Cristóvão",
   "atual": "Campo de São Cristóvão",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
    [
-    -22.897,
-    -43.2215
+    -22.89763,
+    -43.22057
    ]
   ],
   "aliases": [
    "Rua do Campo de S. Christovão",
    "Praça de S. Christovão",
    "Cancella de São Christovão"
+  ],
+  "geom_anterior": [
+   [
+    -22.897,
+    -43.2215
+   ]
   ]
  },
  {
@@ -2223,8 +4415,73 @@
   "id": "rua-de-sao-luis-gonzaga",
   "nome": "Rua de São Luís Gonzaga",
   "atual": "Rua São Luiz Gonzaga",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.9001,
+    -43.22591
+   ],
+   [
+    -22.89966,
+    -43.22726
+   ],
+   [
+    -22.8996,
+    -43.2278
+   ],
+   [
+    -22.90057,
+    -43.23173
+   ],
+   [
+    -22.90058,
+    -43.23202
+   ],
+   [
+    -22.90043,
+    -43.23307
+   ],
+   [
+    -22.89998,
+    -43.23492
+   ],
+   [
+    -22.89937,
+    -43.23561
+   ],
+   [
+    -22.89871,
+    -43.23612
+   ],
+   [
+    -22.89836,
+    -43.23669
+   ],
+   [
+    -22.8982,
+    -43.23683
+   ],
+   [
+    -22.89796,
+    -43.23691
+   ],
+   [
+    -22.89671,
+    -43.23683
+   ],
+   [
+    -22.89597,
+    -43.237
+   ],
+   [
+    -22.89533,
+    -43.23783
+   ]
+  ],
+  "aliases": [
+   "Rua de S. Luiz Gonzaga"
+  ],
+  "geom_anterior": [
    [
     -22.899,
     -43.2255
@@ -2233,9 +4490,6 @@
     -22.8955,
     -43.238
    ]
-  ],
-  "aliases": [
-   "Rua de S. Luiz Gonzaga"
   ]
  },
  {
@@ -2295,11 +4549,11 @@
   "id": "praia-do-saco-do-alferes",
   "nome": "Praia do Saco do Alferes",
   "atual": "Santo Cristo (aprox.)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
    [
-    -22.896,
-    -43.1995
+    -22.90003,
+    -43.20292
    ]
   ],
   "aliases": [
@@ -2310,21 +4564,33 @@
    "Rua do Sacco do Alferes",
    "Rua do Sacco",
    "Praia do Saco"
+  ],
+  "geom_anterior": [
+   [
+    -22.896,
+    -43.1995
+   ]
   ]
  },
  {
   "id": "praia-da-saude",
   "nome": "Praia da Saúde",
   "atual": "Saúde (aprox.)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
    [
-    -22.8955,
-    -43.186
+    -22.89696,
+    -43.19069
    ]
   ],
   "aliases": [
    "Morro da Saude"
+  ],
+  "geom_anterior": [
+   [
+    -22.8955,
+    -43.186
+   ]
   ]
  },
  {
@@ -2334,8 +4600,8 @@
   "certeza": "media",
   "geom": [
    [
-    -22.9078,
-    -43.1733
+    -22.90727,
+    -43.17383
    ]
   ],
   "aliases": [
@@ -2343,6 +4609,12 @@
    "Ladeira do Castelo",
    "Largo do Castello",
    "Lad. do Castello"
+  ],
+  "geom_anterior": [
+   [
+    -22.9078,
+    -43.1733
+   ]
   ]
  },
  {
@@ -2352,14 +4624,20 @@
   "certeza": "media",
   "geom": [
    [
-    -22.907,
-    -43.1712
+    -22.90632,
+    -43.17069
    ]
   ],
   "aliases": [
    "Hospital da Misericordia",
    "Hospital da Santa Casa da Misericordia",
    "Largo da Miseric."
+  ],
+  "geom_anterior": [
+   [
+    -22.907,
+    -43.1712
+   ]
   ]
  },
  {
@@ -2369,11 +4647,17 @@
   "certeza": "baixa",
   "geom": [
    [
+    -22.89994,
+    -43.18151
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.899,
     -43.1815
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "ilha-das-cobras",
@@ -2382,11 +4666,17 @@
   "certeza": "media",
   "geom": [
    [
+    -22.89572,
+    -43.17167
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.8945,
     -43.1725
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "paqueta",
@@ -2484,15 +4774,25 @@
   "id": "rua-de-santo-antonio",
   "nome": "Rua de Santo Antônio",
   "atual": "Largo da Carioca (aprox.)",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
    [
-    -22.9082,
-    -43.1795
+    -22.90679,
+    -43.17765
+   ],
+   [
+    -22.90677,
+    -43.1768
    ]
   ],
   "aliases": [
    "Ladeira de S. Antonio"
+  ],
+  "geom_anterior": [
+   [
+    -22.9082,
+    -43.1795
+   ]
   ]
  },
  {
@@ -2502,42 +4802,64 @@
   "certeza": "baixa",
   "geom": [
    [
+    -22.90584,
+    -43.1768
+   ]
+  ],
+  "aliases": [],
+  "geom_anterior": [
+   [
     -22.9062,
     -43.1773
    ]
-  ],
-  "aliases": []
+  ]
  },
  {
   "id": "rua-nova-do-ouvidor",
   "nome": "Rua Nova do Ouvidor",
   "atual": "Travessa do Ouvidor (aprox.)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
    [
-    -22.9033,
-    -43.179
+    -22.90449,
+    -43.17703
+   ],
+   [
+    -22.90341,
+    -43.17774
    ]
   ],
   "aliases": [
    "Travessa do Ouvidor"
+  ],
+  "geom_anterior": [
+   [
+    -22.9033,
+    -43.179
+   ]
   ]
  },
  {
   "id": "morro-de-paula-matos",
   "nome": "Morro de Paula Matos",
   "atual": "Santa Teresa / Paula Matos",
-  "certeza": "baixa",
+  "certeza": "media",
   "geom": [
    [
-    -22.915,
-    -43.188
+    -22.91355,
+    -43.193
    ]
   ],
   "aliases": [
    "Morro de Paula Mattos",
    "Ladeira do morro de Paula Mattos",
    "Rua de Paula Mattos"
+  ],
+  "geom_anterior": [
+   [
+    -22.915,
+    -43.188
+   ]
   ]
  },
  {
@@ -2557,8 +4879,65 @@
   "id": "rua-do-aqueduto",
   "nome": "Rua do Aqueduto",
   "atual": "Rua Almirante Alexandrino (Santa Teresa)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.91881,
+    -43.18301
+   ],
+   [
+    -22.91914,
+    -43.18341
+   ],
+   [
+    -22.91945,
+    -43.18367
+   ],
+   [
+    -22.91968,
+    -43.18401
+   ],
+   [
+    -22.92003,
+    -43.18475
+   ],
+   [
+    -22.92105,
+    -43.18482
+   ],
+   [
+    -22.92132,
+    -43.18502
+   ],
+   [
+    -22.92156,
+    -43.18538
+   ],
+   [
+    -22.92172,
+    -43.18632
+   ],
+   [
+    -22.92172,
+    -43.18682
+   ],
+   [
+    -22.92183,
+    -43.18734
+   ],
+   [
+    -22.92201,
+    -43.18768
+   ],
+   [
+    -22.92232,
+    -43.18789
+   ]
+  ],
+  "aliases": [
+   "Rua do Aqueducto"
+  ],
+  "geom_anterior": [
    [
     -22.9175,
     -43.184
@@ -2567,17 +4946,31 @@
     -22.9215,
     -43.19
    ]
-  ],
-  "aliases": [
-   "Rua do Aqueducto"
   ]
  },
  {
   "id": "rua-do-principe-catete",
   "nome": "Rua do Príncipe (Catete)",
   "atual": "Rua Silveira Martins (provável)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.92546,
+    -43.17278
+   ],
+   [
+    -22.92543,
+    -43.1731
+   ],
+   [
+    -22.926,
+    -43.17935
+   ]
+  ],
+  "aliases": [
+   "Rua do Principe do Cattete"
+  ],
+  "geom_anterior": [
    [
     -22.9252,
     -43.1742
@@ -2586,17 +4979,27 @@
     -22.9262,
     -43.1788
    ]
-  ],
-  "aliases": [
-   "Rua do Principe do Cattete"
   ]
  },
  {
   "id": "rua-da-princesa-catete",
   "nome": "Rua da Princesa (Catete)",
   "atual": "Rua Correia Dutra (provável)",
-  "certeza": "baixa",
+  "certeza": "alta",
   "geom": [
+   [
+    -22.92838,
+    -43.17398
+   ],
+   [
+    -22.92684,
+    -43.17934
+   ]
+  ],
+  "aliases": [
+   "Rua da Princeza do Cattete"
+  ],
+  "geom_anterior": [
    [
     -22.9272,
     -43.1745
@@ -2605,9 +5008,6 @@
     -22.9282,
     -43.1785
    ]
-  ],
-  "aliases": [
-   "Rua da Princeza do Cattete"
   ]
  }
 ]

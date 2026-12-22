@@ -10,9 +10,9 @@ import ResultsList, { type ResultItem, type SortKey } from '../components/Result
 import SearchBar from '../components/SearchBar';
 import Spinner from '../components/Spinner';
 import Logo from '../components/Logo';
-import { IconArrowLeft, IconChevronDown, IconChevronUp, IconCrosshair, IconExpand, IconEye, IconEyeOff, IconFilter, IconHeart, IconMinus, IconMove, IconPlus, IconSwap } from '../components/Icons';
+import { IconArrowLeft, IconChevronDown, IconChevronUp, IconCrosshair, IconExpand, IconEye, IconEyeOff, IconFilter, IconHeart, IconLayers, IconMinus, IconMove, IconPlus, IconSwap } from '../components/Icons';
 import { ResultCard } from '../components/ResultsList';
-import { BASE_LAYERS, RIO_CENTER, RIO_ZOOM } from '../config';
+import { BASE_LAYERS, HISTORICAL_LAYERS, RIO_CENTER, RIO_ZOOM } from '../config';
 import { useMapData } from '../lib/useMapData';
 import { getPlace, getProfile, getStreets, searchAll } from '../lib/api';
 import { fold, plural, yearSpan } from '../lib/format';
@@ -69,8 +69,8 @@ export default function MapPage() {
   const [speed, setSpeed] = useState(900);
   const [sheet, setSheet] = useState<Sheet>('peek');
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [histLayer, setHistLayer] = useState<string | null>(null);
-  const [histOpacity, setHistOpacity] = useState(0.7);
+  const histLayer = HISTORICAL_LAYERS.find((h) => h.id === params.get('antigo'))?.id ?? null;
+  const [histOpacity, setHistOpacity] = useState(0.85);
   const [streets, setStreets] = useState<Street[] | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -382,7 +382,7 @@ export default function MapPage() {
       toggles={toggles} movesCount={allMoves.length} professionCount={changesThisYear.size} loggedIn={!!user}
       baseLayer={baseLayer} histLayer={histLayer} histOpacity={histOpacity}
       onToggleCat={toggleCat} onGroup={setGroup} onKind={(k) => update({ tipo: k || null })} onToggle={setToggle}
-      onBase={(id) => update({ base: id === BASE_LAYERS[0].id ? null : id })} onHist={setHistLayer} onHistOpacity={setHistOpacity}
+      onBase={(id) => update({ base: id === BASE_LAYERS[0].id ? null : id })} onHist={(id) => update({ antigo: id })} onHistOpacity={setHistOpacity}
       onClose={() => setFiltersOpen(false)}
     />
   );
@@ -440,6 +440,7 @@ export default function MapPage() {
 
   const chips = [
     ...data.meta.groups.map((g) => ({ key: g.key, label: g.label, on: groupActive(g.key), act: () => onlyGroup(g.key), icon: null as React.ReactNode })),
+    ...HISTORICAL_LAYERS.map((h) => ({ key: `h${h.id}`, label: `Mapa de ${h.year}`, on: histLayer === h.id, act: () => update({ antigo: histLayer === h.id ? null : h.id }), icon: <IconLayers width={14} /> })),
     { key: 'mov', label: 'Mudaram de endereço', on: toggles.onlyMovers, act: () => setToggle('onlyMovers', !toggles.onlyMovers), icon: <IconMove width={14} /> },
     { key: 'prof', label: 'Mudaram de ofício', on: toggles.onlyProfession, act: () => setToggle('onlyProfession', !toggles.onlyProfession), icon: <IconSwap width={14} /> },
     ...(user ? [{ key: 'fav', label: 'Favoritos', on: toggles.onlyFavorites, act: () => setToggle('onlyFavorites', !toggles.onlyFavorites), icon: <IconHeart width={14} /> }] : []),
@@ -447,6 +448,7 @@ export default function MapPage() {
 
   return (
     <div className={`mapshell sheet--${sheet} ${filtersOpen ? 'filters-open' : ''} ${expanded ? 'is-expanded' : ''} ${selectedId || placeId ? 'has-selection' : ''}`}>
+      <h1 className="sr-only">Mapa do Almanak em {year}</h1>
       <aside className="mapshell__filters" aria-label="Filtros">{filters}</aside>
       {filtersOpen && <div className="scrim" onClick={() => setFiltersOpen(false)} />}
 

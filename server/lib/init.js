@@ -8,7 +8,7 @@ import { rebuildLocations } from './geocode.js';
 import { buildEntities, analyze } from './analysis.js';
 
 /** Aumente quando a leitura dos endereços, o dicionário ou a análise mudarem. */
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 
 /** Leva um banco já em uso às regras atuais, sem tocar nas correções da equipe. */
 export function upgradeDatabase(db, log = console) {
@@ -17,6 +17,14 @@ export function upgradeDatabase(db, log = console) {
   const gaz = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'gazetteer.json'), 'utf8'));
   const has = db.prepare('SELECT 1 FROM streets WHERE id = ?');
   importStreets(db, gaz.filter((s) => !has.get(s.id)));
+  // traçados revistos: só troca os que ainda estão como vieram; os corrigidos pela equipe ficam
+  const cur = db.prepare('SELECT geom, certainty, current_name FROM streets WHERE id = ?');
+  const upd = db.prepare('UPDATE streets SET geom = ?, certainty = ?, current_name = ?, updated_at = ? WHERE id = ?');
+  for (const s of gaz) {
+    if (!s.geom_anterior) continue;
+    const c = cur.get(s.id);
+    if (c && c.geom === JSON.stringify(s.geom_anterior)) upd.run(JSON.stringify(s.geom), s.certeza, s.id === 'largo-da-se' ? s.atual : c.current_name, now(), s.id);
+  }
   rebuildLocations(db);
   const res = analyze(db);
   setMeta('data_version', DATA_VERSION);

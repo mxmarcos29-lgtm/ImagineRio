@@ -17,6 +17,9 @@ export interface HistoricalLayer {
   year?: number;
   /** Camada em mosaico (XYZ), ex.: "https://servidor/{z}/{x}/{y}.png" */
   tiles?: string;
+  /** Com `tiles`: menor e maior nível de aproximação gerados. */
+  minZoom?: number;
+  maxZoom?: number;
   /** Ou uma imagem única (JPG/PNG) com os cantos sul-oeste e norte-leste. */
   image?: string;
   bounds?: [[number, number], [number, number]];
@@ -52,8 +55,19 @@ export const BASE_LAYERS: BaseLayer[] = [
   },
 ];
 
-/** Mapas históricos (vazio por enquanto — fotos dos mapas ainda não disponíveis). */
-export const HISTORICAL_LAYERS: HistoricalLayer[] = [];
+/** Mapas históricos. Encaixe do de 1867: 28 pontos de controle, erro mediano de 24 m. */
+export const HISTORICAL_LAYERS: HistoricalLayer[] = [
+  {
+    id: '1867',
+    label: 'Planta Laemmert',
+    year: 1867,
+    tiles: '/mapas/1867/{z}/{x}/{y}.webp',
+    minZoom: 13,
+    maxZoom: 17,
+    bounds: [[-22.95607, -43.21419], [-22.88926, -43.16329]],
+    attribution: '<a href="https://www.loc.gov/item/2003682769/">Nova planta da cidade do Rio de Janeiro</a>, E. &amp; H. Laemmert, 1867 (Library of Congress)',
+  },
+];
 
 export const RIO_CENTER: [number, number] = [-22.9045, -43.1815];
 export const RIO_ZOOM = 15;

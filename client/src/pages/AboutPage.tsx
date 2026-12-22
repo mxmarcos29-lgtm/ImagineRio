@@ -50,19 +50,27 @@ export default function AboutPage() {
 
       <h2 id="localizacao">Como os endereços foram localizados</h2>
       <p>
-        Ainda não temos os mapas históricos georreferenciados. Por enquanto, cada endereço é posicionado de forma
-        <strong> provisória</strong>:
+        A posição de cada endereço é uma <strong>estimativa</strong>, feita assim:
       </p>
       <ol>
         <li>O endereço é separado em partes (há registros com consultório e residência, por exemplo) e o nome da rua é normalizado, juntando variações como “Rua do Cattete” e “Rua do Catete”.</li>
         <li>O nome é procurado em um dicionário de logradouros da época, que também reúne nomes antigos e novos da mesma rua (Rua Direita → Primeiro de Março, Rua do Cano → Sete de Setembro, Rua das Violas → Teófilo Otoni…). Assim, uma mudança de nome da rua não aparece como mudança de endereço.</li>
-        <li>O ponto é estimado ao longo de um traçado aproximado da rua, proporcional ao número da casa (pares e ímpares em lados opostos). Praças, largos e bairros recebem um ponto central.</li>
+        <li>Quase todas as ruas que ainda existem seguem o traçado atual (OpenStreetMap, via Overture Maps). As que desapareceram foram traçadas sobre a planta de 1867. Algumas, sem confirmação, seguem com posição aproximada.</li>
+        <li>O ponto é estimado ao longo desse traçado, proporcional ao número da casa (pares e ímpares em lados opostos). Praças, largos e bairros recebem um ponto central.</li>
       </ol>
       <p>
         Portanto, a posição exata de cada pin é uma estimativa: serve para ver padrões, vizinhanças e deslocamentos, não para
         identificar a fachada exata. Ruas que desapareceram (como a Rua de São Pedro e a Rua do Sabão, demolidas para a abertura
-        da Av. Presidente Vargas) aparecem no traçado aproximado de onde ficavam. A equipe pode corrigir traçados e associar
+        da Av. Presidente Vargas) aparecem onde a planta de 1867 as mostra. A equipe pode corrigir traçados e associar
         novas grafias na área administrativa.
+      </p>
+
+      <h2>O mapa de 1867</h2>
+      <p>
+        A “Nova planta da cidade do Rio de Janeiro” foi publicada em 1867 por E. &amp; H. Laemmert, os mesmos editores do Almanak. O
+        original está na <a href="https://www.loc.gov/item/2003682769/">Library of Congress</a>, livre para uso. Ela foi encaixada no
+        mapa atual com 28 pontos que ainda existem, como igrejas e cruzamentos: metade deles fica a até 24 metros do lugar certo, e nas
+        bordas a diferença pode passar de 80 metros. <Link to="/mapa?antigo=1867&ano=1867">Ver o mapa de 1867</Link>.
       </p>
 
       <h2>Pessoas, firmas e parcerias</h2>

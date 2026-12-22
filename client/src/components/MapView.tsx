@@ -155,7 +155,7 @@ export default function MapView(props: Props) {
     layers.current.hist = undefined;
     const h = HISTORICAL_LAYERS.find((x) => x.id === props.historicalLayer);
     if (!h) return;
-    if (h.tiles) layers.current.hist = L.tileLayer(h.tiles, { attribution: h.attribution, opacity: props.historicalOpacity, maxZoom: 20 });
+    if (h.tiles) layers.current.hist = L.tileLayer(h.tiles, { attribution: h.attribution, opacity: props.historicalOpacity, bounds: h.bounds, minNativeZoom: h.minZoom, maxNativeZoom: h.maxZoom, maxZoom: 20 });
     else if (h.image && h.bounds) layers.current.hist = L.imageOverlay(h.image, h.bounds, { attribution: h.attribution, opacity: props.historicalOpacity });
     layers.current.hist?.addTo(m);
   }, [props.historicalLayer]); // eslint-disable-line react-hooks/exhaustive-deps
